@@ -4,11 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#c1272d">
+  <meta name="description" content="SimpleRide est un prototype de réservation de trajets au Maroc avec tarif proposé puis convenu entre passager et chauffeur.">
+  <meta property="og:title" content="SimpleRide — Votre trajet, votre prix">
+  <meta property="og:description" content="Prototype de réservation de trajets au Maroc avec prix négocié.">
+  <meta property="og:type" content="website">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   <title>SimpleRide — Votre trajet, votre prix</title>
   <style>
     :root{--red:#c1272d;--red-dark:#a91e28;--green:#006233;--gold:#d4af37;--cream:#fbf5eb;--ink:#1e2322;--muted:#66706b;--line:#e8dcc2;--paper:#fffdf7}
-    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--cream);font-family:Inter,"Avenir Next",Avenir,Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}
+    *{box-sizing:border-box}html{scroll-behavior:smooth} :focus-visible{outline:3px solid #0b6840!important;outline-offset:3px} .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}body{margin:0;color:var(--ink);background:var(--cream);font-family:Inter,"Avenir Next",Avenir,Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}
 
     /* Header — approved step */
     .site-header{position:relative;z-index:5;color:#fff;background-color:var(--red-dark);background-image:linear-gradient(rgba(93,17,24,.16),rgba(93,17,24,.16)),url("assets/background-8.jpg");background-size:cover;background-position:center 48%;background-repeat:no-repeat;border-bottom:3px solid var(--gold);box-shadow:0 5px 16px rgba(77,38,21,.15)}
@@ -21,6 +25,7 @@
     .header-actions{display:flex;align-items:center;gap:13px}.language{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid rgba(255,255,255,.45);border-radius:7px;background:rgba(193,39,45,.58);color:rgba(255,255,255,.86);font-size:13px;white-space:nowrap}.language button{color:inherit;border:0;padding:4px 2px;background:transparent;font:inherit;cursor:pointer}.language button.active{color:#f2cf58;font-weight:800}.language .divider{color:rgba(255,255,255,.47)}
     .ride-button{min-height:43px;padding:0 17px;border:1px solid rgba(255,238,218,.82);border-radius:7px;background:rgba(193,39,45,.76);color:#fff;box-shadow:0 3px 9px rgba(52,12,15,.22);font:inherit;font-weight:800;white-space:nowrap;transition:transform .18s,background .18s,box-shadow .18s}.ride-button:hover{transform:translateY(-1px);background:rgba(193,39,45,.91);box-shadow:0 5px 10px rgba(68,32,5,.25)}
     .menu-button{display:none;width:42px;height:42px;border:1px solid rgba(255,255,255,.55);border-radius:7px;background:rgba(193,39,45,.68);color:white;font-size:22px}
+    .service-banner{padding:10px 16px;background:#fff2c9;color:#614a11;text-align:center;font-size:13px;font-weight:750;border-bottom:1px solid #e0c46a}.service-banner.error{background:#fff0ee;color:#8d2527;border-color:#e5b3ae}
 
     /* Main — hero booking panel */
     .hero{position:relative;isolation:isolate;min-height:calc(100vh - 95px);display:flex;align-items:flex-start;padding:28px 20px 54px;background-color:#f7eedc;background-image:linear-gradient(90deg,rgba(251,245,235,.12),rgba(251,245,235,.1)),url("assets/background-3.jpg");background-size:100% auto;background-position:top center;background-repeat:no-repeat}
@@ -48,6 +53,7 @@
     .booking-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:3px 0 19px}.booking-title{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.03em}.booking-sub{margin:5px 0 0;color:var(--muted);font-size:13px}.pin-pair{color:var(--green);font-size:25px;letter-spacing:7px}
     .route-fields{position:relative;display:grid;gap:10px}.route-field{display:grid;grid-template-columns:25px 1fr 34px;align-items:center;gap:10px;min-height:61px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.route-dot{width:13px;height:13px;margin-left:4px;border:3px solid var(--green);border-radius:50%;box-shadow:0 0 0 4px #e8f2eb}.route-field.destination .route-dot{border-color:var(--red);box-shadow:0 0 0 4px #f8e8e6}.route-label{display:block;margin-bottom:3px;color:#788079;font-size:11px;font-weight:700}.route-input{width:100%;border:0;outline:0;background:transparent;color:#212823;font-size:15px;font-weight:700}.route-input::placeholder{color:#888f89;font-weight:500}.field-clear{width:30px;height:30px;border:0;border-radius:50%;background:#f1eee7;color:#74786f;font-size:18px}
     .route-swap{position:absolute;right:17px;top:50%;z-index:1;transform:translateY(-50%);width:32px;height:32px;border:1px solid #dfd5c1;border-radius:9px;background:#fffdf7;color:#575d58;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    .geocode-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px}.geocode-controls button{border:1px solid #c9b98f;border-radius:8px;background:#fffdf7;color:#254c38;padding:7px 10px;font-size:12px;font-weight:750}.geocode-controls span{color:#66716b;font-size:11px}.geocode-controls button:disabled{opacity:.55;cursor:wait}.map-status{min-height:18px;margin:2px 10px 8px;color:#48534c;font-size:12px}.action-status{position:fixed;z-index:20;right:16px;bottom:16px;max-width:min(420px,calc(100% - 32px));padding:12px 16px;border-radius:10px;background:#203a2e;color:#fff;box-shadow:0 6px 24px #0003;font-size:14px}.action-status.error{background:#842b30}
     .map-trigger{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:11px;padding:9px 12px;border:1px solid #e2d5b9;border-radius:10px;background:#fffdf7;color:var(--green);font-size:13px;font-weight:750}.map-picker{display:none;margin-top:10px;overflow:hidden;border:1px solid #d8c79e;border-radius:12px;background:#fff}.map-picker.open{display:block}.map-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-bottom:1px solid #eadfc8;background:#fffdf7}.map-tools span{color:#616a63;font-size:11px;font-weight:700}.map-targets{display:flex;gap:6px}.map-target{padding:6px 9px;border:1px solid #ded3bd;border-radius:7px;background:#fff;color:#475249;font-size:11px;font-weight:700}.map-target.active{border-color:var(--green);background:#e9f2eb;color:var(--green)}#route-map{height:230px;width:100%;background:#eee8da;z-index:0}.map-fallback{display:none;color:#81551d;font-size:12px}.map-fallback.show{display:block}.fallback-map{position:relative;height:190px;overflow:hidden;background:#f5eddd url("assets/background-4.jpg") center/cover no-repeat}.fallback-map::after{content:"";position:absolute;inset:0;background:rgba(255,253,247,.2);pointer-events:none}.fallback-route{position:absolute;left:30%;top:51%;width:40%;height:4px;border-radius:5px;background:var(--red);transform:rotate(-17deg);box-shadow:0 0 0 3px rgba(255,253,247,.75);z-index:1}.fallback-pin{position:absolute;z-index:2;display:grid;place-items:center;width:24px;height:24px;border:3px solid #fff;border-radius:50% 50% 50% 0;color:transparent;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.23)}.fallback-pin.pickup{left:27%;top:50%;background:var(--green)}.fallback-pin.destination{left:67%;top:34%;background:var(--red)}.fallback-label{position:absolute;z-index:2;padding:3px 7px;border-radius:5px;background:rgba(255,253,247,.92);color:#2c3730;font-size:11px;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.12)}.pickup-label{left:21%;top:67%}.destination-label{left:63%;top:19%}.map-fallback>p{margin:0;padding:8px 10px;background:#fffaf0;color:#746c5e;font-size:11px}
     .price-area{margin-top:17px;padding:15px 16px 14px;border:1px solid #e4d5ad;border-radius:15px;background:linear-gradient(135deg,#fff9e8,#fffdf7)}.price-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.price-label{font-size:14px;font-weight:800}.price-hint{color:#75786f;font-size:11px}.price-stepper{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:10px;margin-top:10px}.stepper-button{width:40px;height:40px;border:0;border-radius:50%;background:var(--green);color:white;font-size:24px;line-height:1;box-shadow:0 3px 7px rgba(0,98,51,.22)}.price-value{text-align:center;font-size:32px;line-height:1;font-weight:850;letter-spacing:-.04em;color:#171b18}.price-value small{font-size:15px;letter-spacing:0}.price-range{margin:8px 0 0;text-align:center;color:#71776f;font-size:11px}
     .vehicle-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.vehicle{min-height:104px;padding:6px 7px 8px;border:1px solid #e7dcc2;border-radius:12px;background:#fffefa;color:#323a35;text-align:center;transition:border .16s,background .16s,transform .16s}.vehicle:hover{transform:translateY(-2px)}.vehicle.active{border:2px solid var(--red);background:#fff7f1;box-shadow:0 4px 10px rgba(193,39,45,.1)}.vehicle-photo{display:block;width:100%;height:60px;margin:0 auto 2px;object-fit:cover;object-position:center center;border-radius:7px;mix-blend-mode:multiply}.vehicle:last-child .vehicle-photo{object-fit:contain;padding:0 7px}.vehicle-name{display:block;font-size:12px;font-weight:800}.vehicle-price{display:block;margin-top:2px;color:#58615c;font-size:11px}
@@ -67,7 +73,7 @@
     .driver-section::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(29,28,24,.76),rgba(40,24,22,.48) 57%,rgba(29,28,24,.25))}
     .driver-inner{width:min(1100px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:35px}.driver-copy{max-width:650px}.driver-copy .section-kicker{color:#f0d35f}.driver-copy h2{margin:12px 0;font-size:clamp(30px,4vw,47px);line-height:1.08;letter-spacing:-.04em}.driver-copy p{max-width:590px;margin:0;color:rgba(255,255,255,.88);font-size:16px;line-height:1.6}.driver-cta{flex:0 0 auto;padding:15px 22px;border:1px solid #f2d66a;border-radius:10px;background:rgba(193,39,45,.82);color:white;text-decoration:none;font-weight:850;box-shadow:0 6px 18px rgba(0,0,0,.2)}.driver-cta:hover{background:rgba(193,39,45,.96)}
 
-    .dashboard-section{padding:66px 20px;background:linear-gradient(rgba(251,245,235,.92),rgba(251,245,235,.94)),url("assets/background-6.jpg") center/cover no-repeat}.dashboard-inner{width:min(1000px,100%);margin:auto}.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}.dashboard-head h2{margin:0;font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}.dashboard-head p{margin:6px 0 0;color:#647067;font-size:14px}.dashboard-auth{padding:11px 16px;border:1px solid #d2b24f;border-radius:10px;background:rgba(193,39,45,.92);color:#fff;font-weight:800}.dashboard-list{display:grid;gap:12px}.dashboard-empty,.ride-card{padding:18px;border:1.5px solid #d2b24f;border-radius:15px;background:rgba(255,253,247,.96);box-shadow:0 5px 14px rgba(49,38,20,.08)}.dashboard-empty{color:#66716a;text-align:center}.ride-card-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.ride-card h3{margin:0;font-size:17px}.ride-card p{margin:6px 0;color:#69736c;font-size:13px}.ride-state{padding:5px 9px;border-radius:999px;background:#e7f2e9;color:var(--green);font-size:11px;font-weight:800;white-space:nowrap}.ride-offers{display:grid;gap:8px;margin-top:12px}.offer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid #e4d8be;border-radius:10px;background:#fff}.offer-row button,.offer-form button,.ride-action{padding:8px 12px;border:0;border-radius:8px;background:var(--green);color:white;font-size:12px;font-weight:800}.offer-row strong{color:var(--green)}.offer-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.offer-form input{width:100px;padding:8px;border:1px solid #d9ceb7;border-radius:8px;background:#fff}.offer-form button{background:var(--red)}.ride-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ride-action.secondary{background:#f2ead9;color:#3b443d}
+    .dashboard-section{padding:66px 20px;background:linear-gradient(rgba(251,245,235,.92),rgba(251,245,235,.94)),url("assets/background-6.jpg") center/cover no-repeat}.dashboard-inner{width:min(1000px,100%);margin:auto}.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}.dashboard-head h2{margin:0;font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}.dashboard-head p{margin:6px 0 0;color:#647067;font-size:14px}.dashboard-auth,.logout-button{padding:11px 16px;border:1px solid #d2b24f;border-radius:10px;background:rgba(193,39,45,.92);color:#fff;font-weight:800}.logout-button{background:#006233;border-color:#68a27f}.dashboard-list{display:grid;gap:12px}.dashboard-empty,.ride-card{padding:18px;border:1.5px solid #d2b24f;border-radius:15px;background:rgba(255,253,247,.96);box-shadow:0 5px 14px rgba(49,38,20,.08)}.dashboard-empty{color:#66716a;text-align:center}.dashboard-error{padding:10px 13px;border-radius:9px;background:#fff0ee;color:#8d2527;font-size:13px}.ride-card-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.ride-card h3{margin:0;font-size:17px}.ride-card p{margin:6px 0;color:#69736c;font-size:13px}.ride-state{padding:5px 9px;border-radius:999px;background:#e7f2e9;color:var(--green);font-size:11px;font-weight:800;white-space:nowrap}.ride-offers{display:grid;gap:8px;margin-top:12px}.offer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid #e4d8be;border-radius:10px;background:#fff}.offer-row button,.offer-form button,.ride-action{padding:8px 12px;border:0;border-radius:8px;background:var(--green);color:white;font-size:12px;font-weight:800}.offer-row strong{color:var(--green)}.offer-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.offer-form input{width:100px;padding:8px;border:1px solid #d9ceb7;border-radius:8px;background:#fff}.offer-form button{background:var(--red)}.ride-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ride-action.secondary{background:#f2ead9;color:#3b443d}
     .auth-modal{width:min(460px,calc(100% - 24px));padding:0;border:2px solid #d2b24f;border-radius:20px;background:#fffdf7;color:var(--ink);box-shadow:0 22px 70px rgba(15,22,17,.35)}.auth-modal::backdrop{background:rgba(22,30,26,.62);backdrop-filter:blur(3px)}.auth-modal[open]{animation:modal-in .18s ease-out}.auth-modal-inner{position:relative;padding:26px}.auth-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid #e6dcc7;border-radius:50%;background:white;color:#58615c;font-size:19px}.auth-modal h2{margin:0 34px 8px 0;font-size:24px}.auth-modal p{margin:0 0 18px;color:#69736c;font-size:13px;line-height:1.5}.auth-form{display:grid;gap:12px}.auth-form label{display:grid;gap:6px;color:#59635d;font-size:12px;font-weight:800}.auth-form input,.auth-form select{width:100%;min-height:43px;padding:10px 12px;border:1px solid #ddd2bb;border-radius:9px;background:white;color:#1e2322;font:inherit}.auth-form button{min-height:45px;border:0;border-radius:10px;background:var(--red);color:white;font-weight:850}.auth-status{min-height:18px;margin:10px 0 0!important;color:var(--green)!important;font-weight:750}.demo-code{padding:9px;border-radius:8px;background:#f8f0d9;color:#6d5617;text-align:center;font-size:13px;font-weight:850}.hidden{display:none!important}@keyframes modal-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
     .site-footer{position:relative;isolation:isolate;padding:0 24px 22px;background:#073f2b url("assets/background-5.jpg") center 61%/cover no-repeat;color:#fff}
     .site-footer::before{content:"";display:block;height:17px;margin:0 -24px 42px;background:url("assets/zellige-strip.jpg") center 48%/auto 47px repeat-x;border-bottom:1px solid rgba(212,175,55,.65)}
@@ -118,6 +124,7 @@
         <a href="#chauffeurs" data-fr="Chauffeurs" data-en="Drivers">Chauffeurs</a>
         <a href="#my-trips" data-fr="Mes trajets" data-en="My rides">Mes trajets</a>
         <a href="#driver-dashboard" data-fr="Espace chauffeur" data-en="Driver area">Espace chauffeur</a>
+        <a href="#my-trips" data-open-auth="rider" data-fr="Connexion" data-en="Sign in">Connexion</a>
       </nav>
       <div class="header-actions">
         <div class="language" aria-label="Language">
@@ -128,6 +135,8 @@
       </div>
     </div>
   </header>
+  <div class="service-banner hidden" id="service-banner" role="status" aria-live="polite"></div>
+  <div class="action-status hidden" id="action-status" role="status" aria-live="polite"></div>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
@@ -143,21 +152,22 @@
           </div>
           <div class="city-picker"><label for="ride-city" data-fr="Ville" data-en="City">Ville</label><select id="ride-city"><option>Casablanca</option><option>Agadir</option><option>Rabat</option><option>Marrakech</option><option>Tangier</option><option>Fes</option><option>Meknes</option><option>Oujda</option><option>Tetouan</option><option>Kenitra</option><option>Safi</option><option>El Jadida</option></select></div>
           <div class="route-fields">
-            <label class="route-field">
+            <div class="route-field">
               <span class="route-dot" aria-hidden="true"></span>
-              <span><span class="route-label" data-fr="Départ" data-en="Pickup">Départ</span><input class="route-input" id="pickup" type="text" value="Maarif, Casablanca" aria-label="Pickup location"></span>
+              <span><span class="route-label" data-fr="Départ" data-en="Pickup">Départ</span><input class="route-input" id="pickup" type="text" value="" placeholder="Quartier ou adresse" data-placeholder-fr="Quartier ou adresse" data-placeholder-en="Area or address" aria-label="Adresse de départ" autocomplete="street-address"></span>
               <button class="field-clear" id="clear-pickup" type="button" aria-label="Clear pickup">×</button>
-            </label>
-            <label class="route-field destination">
+            </div>
+            <div class="route-field destination">
               <span class="route-dot" aria-hidden="true"></span>
-              <span><span class="route-label" data-fr="Arrivée" data-en="Destination">Arrivée</span><input class="route-input" id="destination" type="text" value="Sidi Maarouf, Casablanca" aria-label="Destination"></span>
+              <span><span class="route-label" data-fr="Arrivée" data-en="Destination">Arrivée</span><input class="route-input" id="destination" type="text" value="" placeholder="Quartier ou adresse" data-placeholder-fr="Quartier ou adresse" data-placeholder-en="Area or address" aria-label="Adresse d’arrivée" autocomplete="street-address"></span>
               <span></span>
-            </label>
+            </div>
             <button class="route-swap" id="swap-route" type="button" aria-label="Swap pickup and destination">↕</button>
           </div>
           <button class="map-trigger" id="map-toggle" type="button" aria-expanded="true"><span aria-hidden="true">⌖</span><span data-fr="Carte du trajet" data-en="Route map">Carte du trajet</span></button>
           <div class="map-picker open" id="map-picker">
-            <div class="map-tools"><span data-fr="Choisissez le point à déplacer" data-en="Choose which point to move">Choisissez le point à déplacer</span><div class="map-targets"><button class="map-target active" id="target-pickup" type="button" data-fr="Départ" data-en="Pickup">Départ</button><button class="map-target" id="target-destination" type="button" data-fr="Arrivée" data-en="Destination">Arrivée</button></div></div>
+            <div class="map-tools"><span data-fr="Choisissez le point à déplacer, puis cliquez sur la carte." data-en="Choose a point, then click the map.">Choisissez le point à déplacer, puis cliquez sur la carte.</span><div class="map-targets"><button class="map-target active" id="target-pickup" type="button" data-fr="Départ" data-en="Pickup">Départ</button><button class="map-target" id="target-destination" type="button" data-fr="Arrivée" data-en="Destination">Arrivée</button></div></div>
+            <div class="geocode-controls"><button id="locate-text" type="button" data-fr="Localiser l’adresse saisie" data-en="Locate typed address">Localiser l’adresse saisie</button><span data-fr="L’adresse saisie est transmise à OpenStreetMap uniquement après ce clic." data-en="Your typed address is sent to OpenStreetMap only after you click.">L’adresse saisie est transmise à OpenStreetMap uniquement après ce clic.</span></div><p class="map-status" id="map-status" role="status" aria-live="polite"></p>
             <div id="route-map" role="application" aria-label="Map for choosing pickup and destination"></div>
             <div class="map-fallback" id="map-fallback"><div class="fallback-map" role="img" aria-label="Decorative route map"><span class="fallback-route"></span><span class="fallback-pin pickup">●</span><span class="fallback-pin destination">●</span><span class="fallback-label pickup-label" data-fr="Départ" data-en="Pickup">Départ</span><span class="fallback-label destination-label" data-fr="Arrivée" data-en="Destination">Arrivée</span></div><p data-fr="Aperçu cartographique. La carte interactive charge si la connexion est disponible." data-en="Map preview. The interactive map loads when a connection is available.">Aperçu cartographique. La carte interactive charge si la connexion est disponible.</p></div>
           </div>
@@ -172,8 +182,8 @@
             <button class="vehicle" type="button" data-vehicle="moto" data-price="25" aria-pressed="false"><img class="vehicle-photo" src="assets/motorcycle-photo.png" alt=""><span class="vehicle-name" data-fr="Moto" data-en="Moto">Moto</span><span class="vehicle-price">~25 DH</span></button>
           </div>
           <div class="available-strip">
-            <div class="available-copy"><span class="available-icon" aria-hidden="true">%</span><span><span class="available-title" data-fr="Offres des chauffeurs" data-en="Driver offers">Offres des chauffeurs</span><span class="available-sub" data-fr="Les propositions s’afficheront ici" data-en="Offers will appear here">Les propositions s’afficheront ici</span></span></div>
-            <div class="driver-stack" aria-hidden="true"><span class="driver-chip">1</span><span class="driver-chip">2</span><span class="driver-chip">3</span></div>
+            <div class="available-copy"><span class="available-icon" aria-hidden="true">%</span><span><span class="available-title" data-fr="Offres des chauffeurs" data-en="Driver offers">Offres des chauffeurs</span><span class="available-sub" data-fr="Aucun chauffeur réel n’est connecté à la démo" data-en="No real drivers are connected to this demo">Aucun chauffeur réel n’est connecté à la démo</span></span></div>
+            
           </div>
           <fieldset class="payment-options"><legend data-fr="Paiement" data-en="Payment">Paiement</legend><label><input type="radio" name="payment-method" value="cash" checked><span data-fr="Espèces au chauffeur" data-en="Cash to driver">Espèces au chauffeur</span></label><label><input type="radio" name="payment-method" value="card"><span data-fr="Carte (test)" data-en="Card (test)">Carte (test)</span></label></fieldset>
           <button class="book-submit" type="submit"><span class="cta-copy"><strong data-fr="Demander un trajet" data-en="Request a ride">Demander un trajet</strong><small data-fr="Proposez votre prix directement" data-en="Suggest your fare directly">Proposez votre prix directement</small></span><span class="submit-arrow" aria-hidden="true">→</span></button>
@@ -187,7 +197,7 @@
       <div class="steps">
         <article class="step-card"><span class="step-number">01</span><span class="step-arrow" aria-hidden="true">↗</span><h3 data-fr="Indiquez votre trajet" data-en="Set your route">Indiquez votre trajet</h3><p data-fr="Saisissez votre point de départ et votre destination en quelques secondes." data-en="Enter your pickup and destination in just a few seconds.">Saisissez votre point de départ et votre destination en quelques secondes.</p></article>
         <article class="step-card"><span class="step-number">02</span><span class="step-arrow" aria-hidden="true">↗</span><h3 data-fr="Proposez votre prix" data-en="Name your fare">Proposez votre prix</h3><p data-fr="Choisissez un tarif clair. Les chauffeurs peuvent l’accepter ou vous répondre." data-en="Choose a clear fare. Drivers can accept it or send a counter-offer.">Choisissez un tarif clair. Les chauffeurs peuvent l’accepter ou vous répondre.</p></article>
-        <article class="step-card"><span class="step-number">03</span><span class="step-arrow" aria-hidden="true">✓</span><h3 data-fr="Partez sereinement" data-en="Ride with confidence">Partez sereinement</h3><p data-fr="Consultez le profil du chauffeur, confirmez l’offre et suivez votre trajet." data-en="Review your driver's profile, confirm the offer, and follow your trip.">Consultez le profil du chauffeur, confirmez l’offre et suivez votre trajet.</p></article>
+        <article class="step-card"><span class="step-number">03</span><span class="step-arrow" aria-hidden="true">✓</span><h3 data-fr="Partez sereinement" data-en="Ride with confidence">Partez sereinement</h3><p data-fr="Confirmez l’offre du chauffeur et convenez du point de rendez-vous." data-en="Confirm the driver's offer and agree on a pickup point.">Confirmez l’offre du chauffeur et convenez du point de rendez-vous.</p></article>
       </div>
     </section>
 
@@ -195,30 +205,30 @@
       <div class="benefits-inner">
         <div class="benefits-copy"><p class="section-kicker" data-fr="La confiance avant tout" data-en="Trust comes first">La confiance avant tout</p><h2 id="benefits-title" data-fr="Un trajet clair. Un prix juste." data-en="A clear ride. A fair fare.">Un trajet clair. Un prix juste.</h2><p data-fr="SimpleRide met en relation passagers et chauffeurs, avec un tarif discuté et accepté avant le départ. Pas de surprise à l’arrivée." data-en="SimpleRide connects passengers and drivers with a fare discussed and agreed before departure. No surprises at the destination.">SimpleRide met en relation passagers et chauffeurs, avec un tarif discuté et accepté avant le départ. Pas de surprise à l’arrivée.</p></div>
         <div class="benefit-list">
-          <article class="benefit"><span class="benefit-icon" aria-hidden="true">✓</span><div><h3 data-fr="Chauffeurs vérifiés" data-en="Verified drivers">Chauffeurs vérifiés</h3><p data-fr="Consultez les profils et les évaluations avant d’accepter." data-en="Review profiles and ratings before you accept.">Consultez les profils et les évaluations avant d’accepter.</p></div></article>
-          <article class="benefit"><span class="benefit-icon" aria-hidden="true">◇</span><div><h3 data-fr="Prix convenu" data-en="Agreed fare">Prix convenu</h3><p data-fr="Le tarif est confirmé avec le chauffeur avant le départ." data-en="Confirm the fare with your driver before departure.">Le tarif est confirmé avec le chauffeur avant le départ.</p></div></article>
-          <article class="benefit"><span class="benefit-icon" aria-hidden="true">⌖</span><div><h3 data-fr="Trajet suivi" data-en="Trip tracking">Trajet suivi</h3><p data-fr="Partagez votre trajet et gardez vos proches informés." data-en="Share your ride and keep the people close to you informed.">Partagez votre trajet et gardez vos proches informés.</p></div></article>
-          <article class="benefit"><span class="benefit-icon" aria-hidden="true">♡</span><div><h3 data-fr="À votre rythme" data-en="On your terms">À votre rythme</h3><p data-fr="Choisissez le véhicule et le tarif qui vous conviennent." data-en="Choose the vehicle and fare that work for you.">Choisissez le véhicule et le tarif qui vous conviennent.</p></div></article>
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">DH</span><div><h3 data-fr="Votre proposition" data-en="Your offer">Votre proposition</h3><p data-fr="Votre prix reste une proposition jusqu’à l’accord avec un chauffeur." data-en="Your fare remains a proposal until a driver agrees.">Votre prix reste une proposition jusqu’à l’accord avec un chauffeur.</p></div></article>
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">◇</span><div><h3 data-fr="Choix du véhicule" data-en="Vehicle choice">Choix du véhicule</h3><p data-fr="Sélectionnez voiture, taxi ou moto selon vos préférences." data-en="Choose a car, taxi or motorcycle for your ride.">Sélectionnez voiture, taxi ou moto selon vos préférences.</p></div></article>
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">⌖</span><div><h3 data-fr="Carte de repérage" data-en="Map picker">Carte de repérage</h3><p data-fr="Ajustez les points sur la carte, ou saisissez une adresse à localiser." data-en="Adjust map pins or enter an address to locate.">Ajustez les points sur la carte, ou saisissez une adresse à localiser.</p></div></article>
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">◎</span><div><h3 data-fr="Paiement test" data-en="Test payment">Paiement test</h3><p data-fr="Le paiement par carte est simulé : aucun débit n’est effectué." data-en="Card payment is simulated; no card is charged.">Le paiement par carte est simulé : aucun débit n’est effectué.</p></div></article>
         </div>
       </div>
     </section>
 
     <section class="driver-section" id="chauffeurs" aria-labelledby="driver-title">
-      <div class="driver-inner"><div class="driver-copy"><p class="section-kicker" data-fr="Vous conduisez ?" data-en="Do you drive?">Vous conduisez ?</p><h2 id="driver-title" data-fr="Votre route. Vos revenus." data-en="Your route. Your earnings.">Votre route. Your earnings.</h2><p data-fr="Rejoignez SimpleRide, recevez des demandes près de vous et convenez du tarif directement avec vos passagers." data-en="Join SimpleRide, receive ride requests nearby, and agree on the fare directly with your passengers.">Rejoignez SimpleRide, recevez des demandes près de vous et convenez du tarif directement avec vos passagers.</p></div><a class="driver-cta" href="#driver-dashboard" data-open-auth="driver"><span data-fr="Devenir chauffeur" data-en="Become a driver">Devenir chauffeur</span> <span aria-hidden="true">→</span></a></div>
+      <div class="driver-inner"><div class="driver-copy"><p class="section-kicker" data-fr="Espace de démonstration" data-en="Demo driver area">Espace de démonstration</p><h2 id="driver-title" data-fr="Espace chauffeur SimpleRide" data-en="SimpleRide driver area">Espace chauffeur SimpleRide</h2><p data-fr="Explorez le tableau d’essai : les demandes affichées sont des données de démonstration, pas des courses réelles." data-en="Explore the test dashboard: displayed requests are demo data, not real rides.">Explorez le tableau d’essai : les demandes affichées sont des données de démonstration, pas des courses réelles.</p></div><a class="driver-cta" href="#driver-dashboard" data-open-auth="driver"><span data-fr="Devenir chauffeur" data-en="Become a driver">Devenir chauffeur</span> <span aria-hidden="true">→</span></a></div>
     </section>
 
     <section class="dashboard-section" id="my-trips">
-      <div class="dashboard-inner"><div class="dashboard-head"><div><h2 data-fr="Mes trajets" data-en="My rides">Mes trajets</h2><p data-fr="Consultez vos demandes et acceptez une offre." data-en="Review requests and accept a driver offer.">Consultez vos demandes et acceptez une offre.</p></div><button class="dashboard-auth" type="button" data-open-auth="rider" data-fr="Connexion passager" data-en="Rider sign-in">Connexion passager</button></div><div class="dashboard-list" id="rider-rides"><div class="dashboard-empty" data-fr="Connectez-vous pour voir vos trajets." data-en="Sign in to see your rides.">Connectez-vous pour voir vos trajets.</div></div></div>
+      <div class="dashboard-inner"><div class="dashboard-head"><div><h2 data-fr="Mes trajets" data-en="My rides">Mes trajets</h2><p data-fr="Consultez vos demandes et acceptez une offre." data-en="Review requests and accept a driver offer.">Consultez vos demandes et acceptez une offre.</p></div><button class="dashboard-auth" type="button" data-open-auth="rider" data-fr="Connexion passager" data-en="Rider sign-in">Connexion passager</button><button class="logout-button hidden" type="button" data-logout data-fr="Déconnexion" data-en="Sign out">Déconnexion</button></div><div class="dashboard-list" id="rider-rides"><div class="dashboard-empty" data-fr="Connectez-vous pour voir vos trajets." data-en="Sign in to see your rides.">Connectez-vous pour voir vos trajets.</div></div><p class="dashboard-error hidden" id="rider-dashboard-error" role="status"></p></div>
     </section>
 
     <section class="dashboard-section" id="driver-dashboard">
-      <div class="dashboard-inner"><div class="dashboard-head"><div><h2 data-fr="Espace chauffeur" data-en="Driver area">Espace chauffeur</h2><p data-fr="Parcourez les demandes de votre ville et envoyez votre offre." data-en="Browse ride requests in your city and send an offer.">Parcourez les demandes de votre ville et envoyez votre offre.</p></div><button class="dashboard-auth" type="button" data-open-auth="driver" data-fr="Connexion chauffeur" data-en="Driver sign-in">Connexion chauffeur</button></div><div class="dashboard-list" id="driver-rides"><div class="dashboard-empty" data-fr="Connectez-vous comme chauffeur pour voir les demandes." data-en="Sign in as a driver to see requests.">Connectez-vous comme chauffeur pour voir les demandes.</div></div></div>
+      <div class="dashboard-inner"><div class="dashboard-head"><div><h2 data-fr="Espace chauffeur" data-en="Driver area">Espace chauffeur</h2><p data-fr="Parcourez les demandes de votre ville et envoyez votre offre." data-en="Browse ride requests in your city and send an offer.">Parcourez les demandes de votre ville et envoyez votre offre.</p></div><button class="dashboard-auth" type="button" data-open-auth="driver" data-fr="Connexion chauffeur" data-en="Driver sign-in">Connexion chauffeur</button><button class="logout-button hidden" type="button" data-logout data-fr="Déconnexion" data-en="Sign out">Déconnexion</button></div><div class="dashboard-list" id="driver-rides"><div class="dashboard-empty" data-fr="Connectez-vous comme chauffeur pour voir les demandes." data-en="Sign in as a driver to see requests.">Connectez-vous comme chauffeur pour voir les demandes.</div></div><p class="dashboard-error hidden" id="driver-dashboard-error" role="status"></p></div>
     </section>
   </main>
 
   <dialog class="auth-modal" id="auth-modal" aria-labelledby="auth-title">
     <div class="auth-modal-inner"><button class="auth-close" id="auth-close" type="button" aria-label="Close">×</button><h2 id="auth-title" data-fr="Connectez-vous" data-en="Sign in">Connectez-vous</h2><p data-fr="Entrez votre numéro. En mode démo, aucun SMS réel n’est envoyé." data-en="Enter your phone number. In demo mode, no real SMS is sent.">Entrez votre numéro. En mode démo, aucun SMS réel n’est envoyé.</p>
-      <form class="auth-form" id="otp-request-form"><label><span data-fr="Votre numéro de téléphone" data-en="Your phone number">Votre numéro de téléphone</span><input id="auth-phone" type="tel" autocomplete="tel" placeholder="+212 6…" required></label><label><span data-fr="Ville principale" data-en="Main city">Ville principale</span><select id="auth-city"><option>Agadir</option><option>Casablanca</option><option>Rabat</option><option>Marrakech</option><option>Tangier</option><option>Fes</option><option>Meknes</option><option>Oujda</option><option>Tetouan</option><option>Kenitra</option><option>Safi</option><option>El Jadida</option></select></label><label><span data-fr="Type de compte" data-en="Account type">Type de compte</span><select id="auth-role"><option value="rider" data-fr="Passager" data-en="Rider">Passager</option><option value="driver" data-fr="Chauffeur" data-en="Driver">Chauffeur</option></select></label><button type="submit" id="send-otp" data-fr="Recevoir un code" data-en="Get a code">Recevoir un code</button></form>
+      <form class="auth-form" id="otp-request-form"><label><span data-fr="Votre numéro de téléphone" data-en="Your phone number">Votre numéro de téléphone</span><input id="auth-phone" type="tel" autocomplete="tel" placeholder="+212 6…" required></label><label><span data-fr="Ville principale" data-en="Main city">Ville principale</span><select id="auth-city"><option>Agadir</option><option>Casablanca</option><option>Rabat</option><option>Marrakech</option><option>Tangier</option><option>Fes</option><option>Meknes</option><option>Oujda</option><option>Tetouan</option><option>Kenitra</option><option>Safi</option><option>El Jadida</option></select></label><label><span data-fr="Type de compte" data-en="Account type">Type de compte</span><select id="auth-role"><option value="rider" data-fr="Passager" data-en="Rider">Passager</option><option value="driver" data-fr="Chauffeur" data-en="Driver">Chauffeur</option></select></label><p class="auth-status" id="driver-note" data-fr="Compte de démonstration uniquement : le choix Chauffeur ne vérifie ni l’identité, ni le permis, ni le véhicule." data-en="Demo account only: choosing Driver does not verify identity, licence, or vehicle." hidden></p><button type="submit" id="send-otp" data-fr="Recevoir un code" data-en="Get a code">Recevoir un code</button></form>
       <form class="auth-form hidden" id="otp-verify-form"><label><span data-fr="Code de vérification" data-en="Verification code">Code de vérification</span><input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required></label><button type="submit" data-fr="Confirmer" data-en="Verify">Confirmer</button></form><div class="demo-code hidden" id="demo-code"></div><p class="auth-status" id="auth-status" role="status"></p>
     </div>
   </dialog>
@@ -230,11 +240,11 @@
           <div class="footer-brand"><span class="brand-mark-shell"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span><span class="brand-name"><span class="simple">Simple</span><span class="ride">Ride</span></span></div>
           <p class="footer-about" data-fr="Des trajets urbains plus simples, avec un prix discuté et convenu avant le départ." data-en="Simpler city rides, with a fare discussed and agreed before departure.">Des trajets urbains plus simples, avec un prix discuté et convenu avant le départ.</p>
         </div>
-        <div class="footer-col"><h3 data-fr="Découvrir" data-en="Explore">Découvrir</h3><a href="#top" data-fr="Demander un trajet" data-en="Request a ride">Demander un trajet</a><a href="#comment" data-fr="Comment ça marche" data-en="How it works">Comment ça marche</a><a href="#avantages" data-fr="Sécurité et avantages" data-en="Safety and benefits">Sécurité et avantages</a></div>
+        <div class="footer-col"><h3 data-fr="Découvrir" data-en="Explore">Découvrir</h3><a href="#top" data-fr="Demander un trajet" data-en="Request a ride">Demander un trajet</a><a href="#comment" data-fr="Comment ça marche" data-en="How it works">Comment ça marche</a><a href="#avantages" data-fr="Fonctionnement et limites" data-en="How it works and limitations">Fonctionnement et limites</a></div>
         <div class="footer-col"><h3 data-fr="Chauffeurs" data-en="Drivers">Chauffeurs</h3><a href="#chauffeurs" data-fr="Rejoindre SimpleRide" data-en="Join SimpleRide">Rejoindre SimpleRide</a><a href="#chauffeurs" data-fr="Nos engagements" data-en="Our commitments">Nos engagements</a></div>
-        <div class="footer-col"><h3 data-fr="Contact" data-en="Contact">Contact</h3><a href="#contact" data-fr="Aide et assistance" data-en="Help and support">Aide et assistance</a><a href="#contact" data-fr="Nous écrire" data-en="Get in touch">Nous écrire</a></div>
+        <div class="footer-col"><h3 data-fr="Contact" data-en="Contact">Contact</h3><a href="contact.html" data-fr="Aide et assistance" data-en="Help and support">Aide et assistance</a><a href="contact.html" data-fr="Nous écrire" data-en="Get in touch">Nous écrire</a></div>
       </div>
-      <div class="footer-bottom"><p>© 2026 SimpleRide · <span data-fr="Tous droits réservés" data-en="All rights reserved">Tous droits réservés</span></p><div class="footer-legal"><a href="#contact" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a><a href="#contact" data-fr="Conditions d’utilisation" data-en="Terms of use">Conditions d’utilisation</a></div></div>
+      <div class="footer-bottom"><p>© 2026 SimpleRide · <span data-fr="Prototype de démonstration" data-en="Demo prototype">Prototype de démonstration</span></p><div class="footer-legal"><a href="privacy.html" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a><a href="terms.html" data-fr="Conditions d’utilisation" data-en="Terms of use">Conditions d’utilisation</a></div></div>
     </div>
   </footer>
 
@@ -242,16 +252,19 @@
   <script>
     const $ = (q, root=document) => root.querySelector(q);
     const $$ = (q, root=document) => [...root.querySelectorAll(q)];
-    const TOKEN_KEY = 'simpleride-demo-token';
-    let token = localStorage.getItem(TOKEN_KEY) || '';
+    let authenticated = false;
+    let apiAvailable = false;
+    let serviceReady = false;
     let currentUser = null;
     let pendingRide = false;
     let selectedVehicle = 'car';
     let fare = 35;
-    let pickupCoords = [33.5896, -7.6321];
-    let destinationCoords = [33.5312, -7.6605];
+    let pickupCoords = [33.5731, -7.5898];
+    let destinationCoords = [33.5851, -7.5758];
+    let pickupLocated=false,destinationLocated=false;
     let activeMapTarget = 'pickup';
     let routeMap = null, pickupMarker = null, destinationMarker = null, routeLine = null;
+    let lastGeocodeAt=0, geocodeController=null;
     const cityCenters = {Agadir:[30.4278,-9.5981],Casablanca:[33.5731,-7.5898],Rabat:[34.0209,-6.8416],Marrakech:[31.6295,-7.9811],Tangier:[35.7595,-5.8340],Fes:[34.0331,-5.0003],Meknes:[33.8935,-5.5473],Oujda:[34.6814,-1.9086],Tetouan:[35.5889,-5.3626],Kenitra:[34.2610,-6.5802],Safi:[32.2994,-9.2372],'El Jadida':[33.2316,-8.5007]};
     const mapToggle=$('#map-toggle'), mapPanel=$('#map-picker'), mapFallback=$('#map-fallback');
     const authDialog=$('#auth-modal'), authStatus=$('#auth-status');
@@ -259,24 +272,39 @@
     async function api(path, options={}) {
       const headers = {...(options.headers || {})};
       if (options.body && typeof options.body !== 'string') { headers['Content-Type']='application/json'; options.body=JSON.stringify(options.body); }
-      if (token) headers.Authorization=`Bearer ${token}`;
-      const response=await fetch(path,{...options,headers});
+      const apiBase=String(window.SIMPLERIDE_API_BASE||'').replace(/\/$/,'');
+      const response=await fetch(`${apiBase}${path}`,{credentials:apiBase?'include':'same-origin',...options,headers});
       let data={}; try { data=await response.json(); } catch {}
-      if(!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+      if(!response.ok){const error=new Error(data.error || `Request failed (${response.status})`);error.status=response.status;if(response.status===401){authenticated=false;currentUser=null;updateAccountUI()}throw error}
       return data;
     }
     function setLanguage(language){
       document.documentElement.lang=language;
+      try{localStorage.setItem('simpleride-language',language)}catch{}
+      document.title=language==='fr'?'SimpleRide — Votre trajet, votre prix':'SimpleRide — Your ride, your price';document.querySelector('meta[name=description]').content=language==='fr'?'SimpleRide est un prototype de réservation de trajets au Maroc avec tarif proposé puis convenu entre passager et chauffeur.':'SimpleRide is a prototype ride-booking experience in Morocco with a fare proposed and agreed between rider and driver.';
       $$('[data-fr][data-en]').forEach(item=>{item.textContent=item.dataset[language]});
+      $$('[data-placeholder-fr][data-placeholder-en]').forEach(item=>{item.placeholder=item.dataset[`placeholder${language==='fr'?'Fr':'En'}`]});
+      $$('[data-aria-fr][data-aria-en]').forEach(item=>item.setAttribute('aria-label',item.dataset[`aria${language==='fr'?'Fr':'En'}`]));
       [$('#lang-fr'),$('#lang-en')].forEach(button=>{const selected=button.id===`lang-${language}`;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected))});
       if(routeMap) setTimeout(()=>routeMap.invalidateSize(),100);
-      if(token) refreshDashboards();
+      updateCityLabels();updateAccessibleLabels();updateServiceBanner();updateAccountUI();
+      if(authenticated) refreshDashboards();
     }
     [$('#lang-fr'),$('#lang-en')].forEach(button=>button.addEventListener('click',()=>setLanguage(button.id==='lang-en'?'en':'fr')));
 
     const menuButton=$('#menu-toggle'), nav=$('#main-nav');
-    menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close menu':'Open menu');menuButton.textContent=open?'×':'☰'});
-    $$('#main-nav a').forEach(link=>link.addEventListener('click',()=>nav.classList.remove('open')));
+    function closeMenu(){nav.classList.remove('open');menuButton.setAttribute('aria-expanded','false');menuButton.textContent='☰';updateAccessibleLabels()}
+    menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.textContent=open?'×':'☰';updateAccessibleLabels()});
+    $$('#main-nav a').forEach(link=>link.addEventListener('click',closeMenu));
+    function updateAccessibleLabels(){
+      const fr=document.documentElement.lang==='fr';
+      $('#driver-note').textContent=fr?'Compte de démonstration uniquement : le choix Chauffeur ne vérifie ni l’identité, ni le permis, ni le véhicule.':'Demo account only: choosing Driver does not verify identity, licence, or vehicle.';
+      $('#menu-toggle').setAttribute('aria-label',fr?(nav.classList.contains('open')?'Fermer le menu':'Ouvrir le menu'):(nav.classList.contains('open')?'Close menu':'Open menu'));if(pickupMarker)pickupMarker.setTooltipContent(fr?'Départ':'Pickup');if(destinationMarker)destinationMarker.setTooltipContent(fr?'Arrivée':'Destination');
+      $('#main-nav').setAttribute('aria-label',fr?'Navigation principale':'Main navigation');$('.language').setAttribute('aria-label',fr?'Langue':'Language');$('.vehicle-list').setAttribute('aria-label',fr?'Choisir un véhicule':'Choose a vehicle');$('#map-fallback .fallback-map').setAttribute('aria-label',fr?'Aperçu de la carte':'Map preview');$('.brand').setAttribute('aria-label',fr?'SimpleRide, accueil':'SimpleRide, home');
+      $('#pickup').setAttribute('aria-label',fr?'Adresse de départ':'Pickup address');$('#destination').setAttribute('aria-label',fr?'Adresse d’arrivée':'Destination address');$('#route-map').setAttribute('aria-label',fr?'Carte pour choisir le départ et l’arrivée':'Map for choosing pickup and destination');
+      $('#clear-pickup').setAttribute('aria-label',fr?'Effacer le départ':'Clear pickup');$('#swap-route').setAttribute('aria-label',fr?'Inverser départ et arrivée':'Swap pickup and destination');
+      $('#price-minus').setAttribute('aria-label',fr?'Diminuer le prix':'Lower fare');$('#price-plus').setAttribute('aria-label',fr?'Augmenter le prix':'Raise fare');$('#auth-close').setAttribute('aria-label',fr?'Fermer':'Close');
+    }
     $('#ride-cta').addEventListener('click',()=>$('#pickup').focus());
 
     function openAuth(role='rider', forRide=false){
@@ -288,9 +316,17 @@
       authStatus.textContent='';
       if(!authDialog.open) authDialog.showModal();
     }
-    $$('.dashboard-auth,[data-open-auth]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();openAuth(button.dataset.openAuth || (button.closest('#driver-dashboard')?'driver':'rider'))}));
+    $$('.dashboard-auth,[data-open-auth]').forEach(button=>button.addEventListener('click',event=>{if(button.id==='header-auth-link'&&authenticated)return;event.preventDefault();if(!serviceReady){updateServiceBanner();return}openAuth(button.dataset.openAuth || (button.closest('#driver-dashboard')?'driver':'rider'))}));
+    $('#auth-role').addEventListener('change',()=>$('#driver-note').hidden=$('#auth-role').value!=='driver');
     $('#auth-close').addEventListener('click',()=>authDialog.close());
     authDialog.addEventListener('click',event=>{if(event.target===authDialog)authDialog.close()});
+    function updateAccountUI(){
+      $$('.dashboard-auth').forEach(button=>button.classList.toggle('hidden',authenticated));
+      $$('.logout-button').forEach(button=>button.classList.toggle('hidden',!authenticated));
+      const link=$('#header-auth-link');
+      if(link){if(authenticated){link.removeAttribute('data-open-auth');link.href=currentUser?.role==='driver'?'#driver-dashboard':'#my-trips';link.textContent=currentUser?.role==='driver'?'Driver account':'My account'}else{link.setAttribute('data-open-auth','rider');link.href='#my-trips';link.textContent=document.documentElement.lang==='fr'?'Connexion':'Sign in'}}
+    }
+    $$('[data-logout]').forEach(button=>button.addEventListener('click',async()=>{try{await api('/api/auth/logout',{method:'POST',body:{}})}catch{}authenticated=false;currentUser=null;updateAccountUI();await refreshDashboards()}));
 
     $('#otp-request-form').addEventListener('submit',async event=>{
       event.preventDefault(); authStatus.textContent=document.documentElement.lang==='fr'?'Envoi du code de démonstration…':'Preparing demo code…';
@@ -307,7 +343,7 @@
       event.preventDefault();authStatus.textContent='…';
       try{
         const result=await api('/api/auth/verify-otp',{method:'POST',body:{phone:$('#auth-phone').value,code:$('#auth-code').value,role:$('#auth-role').value,city:$('#auth-city').value}});
-        token=result.token;currentUser=result.user;localStorage.setItem(TOKEN_KEY,token);
+        authenticated=true;currentUser=result.user;updateAccountUI();
         authDialog.close();await refreshDashboards();
         if(pendingRide){pendingRide=false;await createRide()}
       }catch(error){authStatus.textContent=error.message}
@@ -319,9 +355,23 @@
     $('#price-plus').addEventListener('click',()=>setFare(fare+1));
     $$('.vehicle').forEach(vehicle=>vehicle.addEventListener('click',()=>{$$('.vehicle').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-pressed','false')});vehicle.classList.add('active');vehicle.setAttribute('aria-pressed','true');selectedVehicle=vehicle.dataset.vehicle;setFare(vehicle.dataset.price)}));
     $('#clear-pickup').addEventListener('click',()=>{ $('#pickup').value=''; $('#pickup').focus(); });
-    $('#swap-route').addEventListener('click',()=>{const p=$('#pickup'),d=$('#destination');[p.value,d.value]=[d.value,p.value];[pickupCoords,destinationCoords]=[destinationCoords,pickupCoords];drawRoute()});
+    function showAction(message,error=false){const box=$('#action-status');box.textContent=message;box.classList.toggle('error',error);box.classList.remove('hidden');clearTimeout(showAction.timer);showAction.timer=setTimeout(()=>box.classList.add('hidden'),5500)}
+    function mapMessage(fr,en){$('#map-status').textContent=document.documentElement.lang==='fr'?fr:en}
+    $('#swap-route').addEventListener('click',()=>{const p=$('#pickup'),d=$('#destination');[p.value,d.value]=[d.value,p.value];[pickupCoords,destinationCoords]=[destinationCoords,pickupCoords];[pickupLocated,destinationLocated]=[destinationLocated,pickupLocated];drawRoute()});
 
-    function drawRoute(){if(!routeMap||!pickupMarker||!destinationMarker)return;pickupMarker.setLatLng(pickupCoords);destinationMarker.setLatLng(destinationCoords);routeLine.setLatLngs([pickupCoords,destinationCoords]);}
+    function drawRoute(){if(!routeMap||!pickupMarker||!destinationMarker)return;pickupMarker.setLatLng(pickupCoords);destinationMarker.setLatLng(destinationCoords);routeLine.setLatLngs([pickupCoords,destinationCoords]);routeMap.fitBounds([pickupCoords,destinationCoords],{padding:[28,28],maxZoom:14});}
+    async function locateTypedAddress(){
+      const field=activeMapTarget==='pickup'?$('#pickup'):$('#destination'), query=field.value.trim(), city=$('#ride-city').value;
+      if(!query){mapMessage('Saisissez une adresse ou choisissez un point sur la carte.','Enter an address or choose a map pin first.');field.focus();return}
+      if(query.length<3){mapMessage('Ajoutez quelques précisions à l’adresse.','Please add more detail to the address.');return}
+      const button=$('#locate-text');button.disabled=true;geocodeController?.abort();geocodeController=new AbortController();
+      const wait=Math.max(0,1100-(Date.now()-lastGeocodeAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));lastGeocodeAt=Date.now();
+      mapMessage('Recherche de l’adresse…','Looking up the address…');
+      try{const params=new URLSearchParams({format:'jsonv2',q:`${query}, ${city}, Morocco`,countrycodes:'ma',limit:'1'});const response=await fetch(`https://nominatim.openstreetmap.org/search?${params}`,{headers:{Accept:'application/json'},signal:geocodeController.signal});if(!response.ok)throw new Error('lookup');const results=await response.json();if(!results.length){mapMessage('Adresse introuvable. Ajustez le texte ou placez le point sur la carte.','Address not found. Edit the text or place a pin on the map.');return}
+        const point=[Number(results[0].lat),Number(results[0].lon)];if(!Number.isFinite(point[0])||!Number.isFinite(point[1]))throw new Error('lookup');if(activeMapTarget==='pickup'){pickupCoords=point;pickupLocated=true}else{destinationCoords=point;destinationLocated=true}field.value=results[0].display_name.split(',').slice(0,3).join(',');initializeMap();if(routeMap){drawRoute();routeMap.setView(point,15)}mapMessage('Adresse localisée. Vérifiez le point sur la carte.','Location found. Check the pin on the map.');
+      }catch(error){if(error.name!=='AbortError')mapMessage('La recherche externe est indisponible. Vous pouvez placer le point sur la carte.','Address lookup is unavailable. You can place the pin on the map.')}finally{button.disabled=false}
+    }
+    $('#locate-text').addEventListener('click',locateTypedAddress);
     function initializeMap(){
       if(!window.L){$('#route-map').style.display='none';mapFallback.classList.add('show');return}
       $('#route-map').style.display='block';mapFallback.classList.remove('show');
@@ -329,72 +379,88 @@
       const center=cityCenters[$('#ride-city').value]||cityCenters.Casablanca;
       routeMap=L.map('route-map',{scrollWheelZoom:false}).setView(center,12);
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(routeMap);
-      pickupMarker=L.circleMarker(pickupCoords,{radius:9,color:'#fffdf7',weight:3,fillColor:'#006233',fillOpacity:1}).addTo(routeMap).bindTooltip('Pickup');
-      destinationMarker=L.circleMarker(destinationCoords,{radius:9,color:'#fffdf7',weight:3,fillColor:'#c1272d',fillOpacity:1}).addTo(routeMap).bindTooltip('Destination');
+      pickupMarker=L.circleMarker(pickupCoords,{radius:9,color:'#fffdf7',weight:3,fillColor:'#006233',fillOpacity:1}).addTo(routeMap).bindTooltip(document.documentElement.lang==='fr'?'Départ':'Pickup');
+      destinationMarker=L.circleMarker(destinationCoords,{radius:9,color:'#fffdf7',weight:3,fillColor:'#c1272d',fillOpacity:1}).addTo(routeMap).bindTooltip(document.documentElement.lang==='fr'?'Arrivée':'Destination');
       routeLine=L.polyline([pickupCoords,destinationCoords],{color:'#c1272d',weight:4,dashArray:'7 8',opacity:.85}).addTo(routeMap);
-      routeMap.on('click',event=>{const point=[Number(event.latlng.lat.toFixed(5)),Number(event.latlng.lng.toFixed(5))];if(activeMapTarget==='pickup'){pickupCoords=point;$('#pickup').value=`${point[0]}, ${point[1]}`}else{destinationCoords=point;$('#destination').value=`${point[0]}, ${point[1]}`}drawRoute()});
+      routeMap.on('click',event=>{const point=[Number(event.latlng.lat.toFixed(5)),Number(event.latlng.lng.toFixed(5))];if(activeMapTarget==='pickup'){pickupCoords=point;pickupLocated=true;$('#pickup').value=`${point[0]}, ${point[1]}`}else{destinationCoords=point;destinationLocated=true;$('#destination').value=`${point[0]}, ${point[1]}`}drawRoute()});
       setTimeout(()=>routeMap.invalidateSize(),80);
     }
     mapToggle.addEventListener('click',()=>{const open=mapPanel.classList.toggle('open');mapToggle.setAttribute('aria-expanded',String(open));if(open)initializeMap()});
     $('#target-pickup').addEventListener('click',()=>{activeMapTarget='pickup';$('#target-pickup').classList.add('active');$('#target-destination').classList.remove('active')});
     $('#target-destination').addEventListener('click',()=>{activeMapTarget='destination';$('#target-destination').classList.add('active');$('#target-pickup').classList.remove('active')});
-    $('#ride-city').addEventListener('change',()=>{const center=cityCenters[$('#ride-city').value]||cityCenters.Casablanca;if(routeMap)routeMap.setView(center,12);pickupCoords=[center[0]+.016,center[1]-.018];destinationCoords=[center[0]-.04,center[1]-.07];drawRoute()});
-    async function loadCities(){try{const {cities}=await api('/api/cities');const select=$('#ride-city');const current=select.value;select.innerHTML=cities.map(city=>`<option>${escapeHtml(city)}</option>`).join('');select.value=current||'Casablanca';}catch{}}
+    $('#route-map').addEventListener('keydown',event=>{if(!routeMap||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key))return;event.preventDefault();const point=activeMapTarget==='pickup'?pickupCoords:destinationCoords;event.stopPropagation();const step=event.shiftKey ? 0.005 : 0.001;if(event.key==='ArrowUp')point[0]+=step;if(event.key==='ArrowDown')point[0]-=step;if(event.key==='ArrowLeft')point[1]-=step;if(event.key==='ArrowRight')point[1]+=step;if(activeMapTarget==='pickup'){pickupCoords=point;pickupLocated=true;$('#pickup').value=`${point[0].toFixed(5)}, ${point[1].toFixed(5)}`}else{destinationCoords=point;destinationLocated=true;$('#destination').value=`${point[0].toFixed(5)}, ${point[1].toFixed(5)}`}drawRoute();mapMessage('Point déplacé au clavier.','Pin moved with keyboard.')});
+    $('#ride-city').addEventListener('change',()=>{const center=cityCenters[$('#ride-city').value]||cityCenters.Casablanca;pickupCoords=[...center];destinationCoords=[center[0]+.012,center[1]+.014];pickupLocated=false;destinationLocated=false;$('#pickup').value='';$('#destination').value='';if(routeMap)routeMap.setView(center,13);drawRoute()});
+    const frenchCityLabels={Tangier:'Tanger',Fes:'Fès',Meknes:'Meknès',Tetouan:'Tétouan',Kenitra:'Kénitra'};
+    function cityLabel(city){return document.documentElement.lang==='fr'?(frenchCityLabels[city]||city):city}
+    function updateCityLabels(){$$('#ride-city option,#auth-city option').forEach(option=>{const key=option.dataset.cityKey||option.value||option.textContent.trim();option.dataset.cityKey=key;option.value=key;option.textContent=cityLabel(key)})}
+    async function loadCities(){try{const {cities}=await api('/api/cities');const select=$('#ride-city');const current=select.value;select.innerHTML=cities.map(city=>`<option value="${escapeHtml(city)}" data-city-key="${escapeHtml(city)}">${escapeHtml(cityLabel(city))}</option>`).join('');select.value=current||'Casablanca';updateCityLabels()}catch{updateCityLabels()}}
 
     function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     function statusText(status){const fr={searching:'Recherche',offered:'Offres reçues',accepted:'Acceptée',driver_arriving:'Chauffeur en route',on_trip:'En trajet',completed:'Terminée',cancelled:'Annulée'};const en={searching:'Searching',offered:'Offers received',accepted:'Accepted',driver_arriving:'Driver arriving',on_trip:'In progress',completed:'Completed',cancelled:'Cancelled'};return (document.documentElement.lang==='fr'?fr:en)[status]||status}
     function riderCard(ride){
-      const offers=(ride.offers||[]).filter(o=>o.status==='pending');
-      return `<article class="ride-card"><div class="ride-card-head"><div><h3>${escapeHtml(ride.pickup)} → ${escapeHtml(ride.destination)}</h3><p>${escapeHtml(ride.city)} · ${escapeHtml(ride.vehicle)} · ${ride.payment_method==='card'?'Carte (test)':'Espèces'} · Offre initiale ${ride.proposed_fare} DH</p></div><span class="ride-state">${statusText(ride.status)}</span></div>${offers.length?`<div class="ride-offers">${offers.map(o=>`<div class="offer-row"><span>Offre chauffeur <strong>${o.amount} DH</strong> · ${o.eta_minutes} min</span><button type="button" data-accept="${o.id}" data-ride="${ride.id}">Accepter</button></div>`).join('')}</div>`:''}${['searching','offered'].includes(ride.status)?`<div class="ride-actions"><button class="ride-action secondary" data-cancel="${ride.id}">Annuler</button></div>`:''}</article>`;
+      const offers=(ride.offers||[]).filter(o=>o.status==='pending'), fr=document.documentElement.lang==='fr';
+      return `<article class="ride-card"><div class="ride-card-head"><div><h3>${escapeHtml(ride.pickup)} → ${escapeHtml(ride.destination)}</h3><p>${escapeHtml(cityLabel(ride.city))} · ${escapeHtml(ride.vehicle)} · ${ride.payment_method==='card'?(fr?'Carte (test)':'Card (test)'):(fr?'Espèces':'Cash')} · ${fr?'Offre initiale':'Initial offer'} ${ride.proposed_fare} DH</p></div><span class="ride-state">${statusText(ride.status)}</span></div>${offers.length?`<div class="ride-offers">${offers.map(o=>`<div class="offer-row"><span>${fr?'Offre chauffeur':'Driver offer'} <strong>${o.amount} DH</strong> · ${o.eta_minutes} min</span><button type="button" data-accept="${o.id}" data-ride="${ride.id}">${fr?'Accepter':'Accept'}</button></div>`).join('')}</div>`:''}${['searching','offered'].includes(ride.status)?`<div class="ride-actions"><button class="ride-action secondary" data-cancel="${ride.id}">${fr?'Annuler':'Cancel'}</button></div>`:''}</article>`;
     }
     function driverCard(ride){
       const isAssigned=ride.driver_id===currentUser?.id;
-      const status=ride.status;
+      const status=ride.status, fr=document.documentElement.lang==='fr';
       const next={accepted:'driver_arriving',driver_arriving:'on_trip',on_trip:'completed'}[status];
       const actionLabel={driver_arriving:'Marquer en route',on_trip:'Démarrer le trajet',completed:'Terminer le trajet'};
       const enAction={driver_arriving:'Mark arriving',on_trip:'Start trip',completed:'Complete trip'};
-      return `<article class="ride-card"><div class="ride-card-head"><div><h3>${escapeHtml(ride.pickup)} → ${escapeHtml(ride.destination)}</h3><p>${escapeHtml(ride.city)} · ${escapeHtml(ride.vehicle)} · Proposition passager : ${ride.proposed_fare} DH</p></div><span class="ride-state">${statusText(status)}</span></div>${isAssigned&&next?`<div class="ride-actions"><button class="ride-action" data-status="${next}" data-ride="${ride.id}">${document.documentElement.lang==='fr'?actionLabel[next]:enAction[next]}</button></div>`:(!isAssigned&&['searching','offered'].includes(status)?`<form class="offer-form" data-offer-form="${ride.id}"><label>${document.documentElement.lang==='fr'?'Votre offre DH':'Your offer DH'} <input name="amount" type="number" min="10" max="5000" value="${ride.proposed_fare}" required></label><label>${document.documentElement.lang==='fr'?'Arrivée min':'ETA minutes'} <input name="eta" type="number" min="1" max="180" value="5" required></label><button type="submit">${document.documentElement.lang==='fr'?'Envoyer l’offre':'Send offer'}</button></form>`:'')}</article>`;
+      return `<article class="ride-card"><div class="ride-card-head"><div><h3>${escapeHtml(ride.pickup)} → ${escapeHtml(ride.destination)}</h3><p>${escapeHtml(cityLabel(ride.city))} · ${escapeHtml(ride.vehicle)} · ${fr?'Proposition passager':'Rider offer'} : ${ride.proposed_fare} DH</p></div><span class="ride-state">${statusText(status)}</span></div>${isAssigned&&next?`<div class="ride-actions"><button class="ride-action" data-status="${next}" data-ride="${ride.id}">${document.documentElement.lang==='fr'?actionLabel[next]:enAction[next]}</button></div>`:(!isAssigned&&['searching','offered'].includes(status)?`<form class="offer-form" data-offer-form="${ride.id}"><label>${document.documentElement.lang==='fr'?'Votre offre DH':'Your offer DH'} <input name="amount" type="number" min="10" max="5000" value="${ride.proposed_fare}" required></label><label>${document.documentElement.lang==='fr'?'Arrivée min':'ETA minutes'} <input name="eta" type="number" min="1" max="180" value="5" required></label><button type="submit">${document.documentElement.lang==='fr'?'Envoyer l’offre':'Send offer'}</button></form>`:'')}</article>`;
     }
     async function loadRiderRides(){
       const target=$('#rider-rides');
-      if(!token||currentUser?.role!=='rider'){target.innerHTML=`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Connectez-vous comme passager pour afficher vos trajets.':'Sign in as a rider to view your rides.'}</div>`;return}
+      if(!authenticated||currentUser?.role!=='rider'){target.innerHTML=`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Connectez-vous comme passager pour afficher vos trajets.':'Sign in as a rider to view your rides.'}</div>`;return}
       try{const {rides}=await api('/api/rides');target.innerHTML=rides.length?rides.map(riderCard).join(''):`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Aucun trajet pour le moment.':'No rides yet.'}</div>`}
       catch(error){target.innerHTML=`<div class="dashboard-empty">${escapeHtml(error.message)}</div>`}
     }
-    async function loadDriverRides(){
+    async function loadDriverRides(force=false){
       const target=$('#driver-rides');
-      if(!token||currentUser?.role!=='driver'){target.innerHTML=`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Connectez-vous comme chauffeur pour afficher les demandes.':'Sign in as a driver to view requests.'}</div>`;return}
+      if(!force&&$$('.offer-form').some(form=>form.dataset.dirty==='true'||form.contains(document.activeElement)))return;
+      if(!authenticated||currentUser?.role!=='driver'){target.innerHTML=`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Connectez-vous comme chauffeur pour afficher les demandes.':'Sign in as a driver to view requests.'}</div>`;return}
       try{const [openData,mineData]=await Promise.all([api('/api/rides?view=open'),api('/api/rides?view=mine')]);const rides=[...new Map([...openData.rides,...mineData.rides].map(r=>[r.id,r])).values()];target.innerHTML=rides.length?rides.map(driverCard).join(''):'<div class="dashboard-empty">Aucune demande disponible dans votre ville.</div>'}
       catch(error){target.innerHTML=`<div class="dashboard-empty">${escapeHtml(error.message)}</div>`}
     }
-    async function refreshDashboards(){await Promise.all([loadRiderRides(),loadDriverRides()])}
+    async function refreshDashboards(force=false){await Promise.all([loadRiderRides(),loadDriverRides(force)])}
     async function createRide(){
       const pickup=$('#pickup').value.trim(),destination=$('#destination').value.trim();
       if(!pickup||!destination){$('#booking-note').textContent=document.documentElement.lang==='fr'?'Saisissez le départ et la destination.':'Enter pickup and destination.';$('#pickup').focus();return}
       try{
         const payment=document.querySelector('input[name="payment-method"]:checked')?.value||'cash';
-        const result=await api('/api/rides',{method:'POST',body:{city:$('#ride-city').value,pickup,destination,pickup_lat:pickupCoords[0],pickup_lon:pickupCoords[1],destination_lat:destinationCoords[0],destination_lon:destinationCoords[1],vehicle:selectedVehicle,proposed_fare:fare,payment_method:payment}});
+        const result=await api('/api/rides',{method:'POST',body:{city:$('#ride-city').value,pickup,destination,pickup_lat:pickupLocated?pickupCoords[0]:null,pickup_lon:pickupLocated?pickupCoords[1]:null,destination_lat:destinationLocated?destinationCoords[0]:null,destination_lon:destinationLocated?destinationCoords[1]:null,vehicle:selectedVehicle,proposed_fare:fare,payment_method:payment}});
         const note=$('#booking-note');note.textContent=`${document.documentElement.lang==='fr'?'Demande':'Request'} #${result.ride.id} · ${result.notice}`;note.style.color='#8b5b12';await refreshDashboards();location.hash='my-trips';
       }catch(error){if(error.message==='Sign-in required'||error.message.includes('Switch to rider'))openAuth('rider',true);else $('#booking-note').textContent=error.message}
     }
-    $('#booking-form').addEventListener('submit',event=>{event.preventDefault();if(!token||currentUser?.role!=='rider'){openAuth('rider',true);return}createRide()});
+    $('#booking-form').addEventListener('submit',event=>{event.preventDefault();if(!serviceReady){updateServiceBanner();return}if(!authenticated||currentUser?.role!=='rider'){openAuth('rider',true);return}createRide()});
     document.addEventListener('click',async event=>{
       const accept=event.target.closest('[data-accept]');const cancel=event.target.closest('[data-cancel]');const status=event.target.closest('[data-status]');
       try{
         if(accept){await api(`/api/rides/${accept.dataset.ride}/accept`,{method:'POST',body:{offer_id:Number(accept.dataset.accept)}});await refreshDashboards()}
         if(cancel){await api(`/api/rides/${cancel.dataset.cancel}/cancel`,{method:'POST',body:{}});await refreshDashboards()}
         if(status){await api(`/api/rides/${status.dataset.ride}/status`,{method:'POST',body:{status:status.dataset.status}});await refreshDashboards()}
-      }catch(error){alert(error.message)}
+      }catch(error){showAction(error.message,true)}
     });
-    document.addEventListener('submit',async event=>{const form=event.target.closest('[data-offer-form]');if(!form)return;event.preventDefault();const fd=new FormData(form);try{await api(`/api/rides/${form.dataset.offerForm}/offers`,{method:'POST',body:{amount:Number(fd.get('amount')),eta_minutes:Number(fd.get('eta'))}});await refreshDashboards()}catch(error){alert(error.message)}});
-    async function startup(){
-      await loadCities();
-      if(token){try{const result=await api('/api/me');currentUser=result.user}catch{localStorage.removeItem(TOKEN_KEY);token=''}}
-      await refreshDashboards();
+    $('#pickup').addEventListener('input',()=>{pickupLocated=false});$('#destination').addEventListener('input',()=>{destinationLocated=false});
+    document.addEventListener('input',event=>{const form=event.target.closest('.offer-form');if(form)form.dataset.dirty='true'});
+    document.addEventListener('submit',async event=>{const form=event.target.closest('[data-offer-form]');if(!form)return;event.preventDefault();const fd=new FormData(form);try{await api(`/api/rides/${form.dataset.offerForm}/offers`,{method:'POST',body:{amount:Number(fd.get('amount')),eta_minutes:Number(fd.get('eta'))}});await refreshDashboards(true);showAction(document.documentElement.lang==='fr'?'Offre envoyée.':'Offer sent.')}catch(error){showAction(error.message,true)}});
+    function updateServiceBanner(){
+      const banner=$('#service-banner');
+      if(serviceReady){banner.textContent=document.documentElement.lang==='fr'?'MODE DÉMO — aucun SMS réel, aucune carte débitée et aucun chauffeur réel connecté.':'DEMO MODE — no real SMS, no card charge, and no live drivers connected.';banner.className='service-banner';return}
+      if(apiAvailable){banner.textContent=document.documentElement.lang==='fr'?'Serveur prototype connecté, mais SMS réel non configuré : connexion et réservation désactivées.':'Prototype server connected, but live SMS is not configured: sign-in and booking are disabled.';banner.className='service-banner error';return}
+      banner.textContent=document.documentElement.lang==='fr'?'Service non lancé : connexion au serveur de réservation indisponible. Le formulaire et la carte sont en aperçu seulement.':'Service not live: booking API is unavailable. The form and map are preview-only.';banner.className='service-banner error';
     }
+    async function startup(){
+      try{const health=await api('/api/health');apiAvailable=true;serviceReady=health.mode==='demo';updateServiceBanner()}catch{apiAvailable=false;serviceReady=false;updateServiceBanner()}
+      await loadCities();
+      if(apiAvailable){try{const result=await api('/api/me');currentUser=result.user;authenticated=true}catch{authenticated=false;currentUser=null}}
+      updateAccountUI();await refreshDashboards();
+    }
+    $('#driver-note').hidden=true;
+    try{localStorage.removeItem('simpleride-demo-token');const savedLanguage=localStorage.getItem('simpleride-language');if(savedLanguage==='en'||savedLanguage==='fr')setLanguage(savedLanguage)}catch{}
     if(mapPanel.classList.contains('open')) initializeMap();
     startup();
-    setInterval(()=>{if(token&&!document.hidden)refreshDashboards().catch(()=>{})},12000);
+    setInterval(()=>{if(authenticated&&!document.hidden)refreshDashboards().catch(()=>{})},12000);
   </script>
 </body>
 </html>
