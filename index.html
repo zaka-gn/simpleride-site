@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#c1272d">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <title>SimpleRide — Votre trajet, votre prix</title>
+  <style>
+    :root{--red:#c1272d;--red-dark:#a91e28;--green:#006233;--gold:#d4af37;--cream:#fbf5eb;--ink:#1e2322;--muted:#66706b;--line:#e8dcc2;--paper:#fffdf7}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:var(--cream);font-family:Inter,"Avenir Next",Avenir,Montserrat,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}
+
+    /* Header — approved step */
+    .site-header{position:relative;z-index:5;color:#fff;background-color:var(--red-dark);background-image:linear-gradient(rgba(93,17,24,.16),rgba(93,17,24,.16)),url("assets/background-8.jpg");background-size:cover;background-position:center 48%;background-repeat:no-repeat;border-bottom:3px solid var(--gold);box-shadow:0 5px 16px rgba(77,38,21,.15)}
+    .header-inner{width:min(1240px,calc(100% - 64px));min-height:92px;margin:0 auto;display:flex;align-items:center;gap:34px}
+    .brand{display:inline-flex;align-items:center;gap:12px;min-width:245px;color:inherit;text-decoration:none}
+    .brand-mark-shell{width:63px;height:76px;flex:0 0 63px;display:grid;place-items:center;overflow:hidden;background:#fffdf7;border:1.5px solid var(--gold);border-radius:15px;box-shadow:0 3px 9px rgba(42,20,10,.26)}
+    .brand-mark{width:52px;height:68px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.12))}
+    .brand-copy{display:flex;flex-direction:column;line-height:1.08}.brand-name{font-size:27px;font-weight:850;letter-spacing:-.7px;white-space:nowrap}.brand-name .simple,.brand-name .ride{text-shadow:0 1px 2px rgba(255,250,235,.95),0 0 8px rgba(255,250,235,.78)}.brand-name .simple{color:#c1272d}.brand-name .ride{color:#006233}
+    .primary-nav{display:flex;align-items:center;justify-content:center;gap:clamp(18px,3vw,42px);flex:1}.primary-nav a{padding:11px 0;color:rgba(255,255,255,.96);text-decoration:none;font-size:14px;font-weight:700;white-space:nowrap;text-shadow:0 1px 5px rgba(52,12,15,.8);transition:color .18s}.primary-nav a:hover,.primary-nav a:focus-visible{color:#ffe397}
+    .header-actions{display:flex;align-items:center;gap:13px}.language{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid rgba(255,255,255,.45);border-radius:7px;background:rgba(193,39,45,.58);color:rgba(255,255,255,.86);font-size:13px;white-space:nowrap}.language button{color:inherit;border:0;padding:4px 2px;background:transparent;font:inherit;cursor:pointer}.language button.active{color:#f2cf58;font-weight:800}.language .divider{color:rgba(255,255,255,.47)}
+    .ride-button{min-height:43px;padding:0 17px;border:1px solid rgba(255,238,218,.82);border-radius:7px;background:rgba(193,39,45,.76);color:#fff;box-shadow:0 3px 9px rgba(52,12,15,.22);font:inherit;font-weight:800;white-space:nowrap;transition:transform .18s,background .18s,box-shadow .18s}.ride-button:hover{transform:translateY(-1px);background:rgba(193,39,45,.91);box-shadow:0 5px 10px rgba(68,32,5,.25)}
+    .menu-button{display:none;width:42px;height:42px;border:1px solid rgba(255,255,255,.55);border-radius:7px;background:rgba(193,39,45,.68);color:white;font-size:22px}
+
+    /* Main — hero booking panel */
+    .hero{position:relative;isolation:isolate;min-height:calc(100vh - 95px);display:flex;align-items:flex-start;padding:28px 20px 54px;background-color:#f7eedc;background-image:linear-gradient(90deg,rgba(251,245,235,.12),rgba(251,245,235,.1)),url("assets/background-3.jpg");background-size:100% auto;background-position:top center;background-repeat:no-repeat}
+    .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 38%,rgba(255,253,247,.2),transparent 70%)}
+    .hero-grid{width:min(690px,100%);margin:auto;display:grid;grid-template-columns:1fr;align-items:start;gap:16px}
+    .welcome-banner{position:relative;overflow:hidden;padding:19px 22px;border:1.5px solid #d2b24f;border-radius:16px;background:linear-gradient(105deg,rgba(255,253,247,.96),rgba(255,253,247,.86)),url("assets/background-6.jpg") right 40%/cover no-repeat;box-shadow:0 5px 14px rgba(50,39,18,.12)}
+    .welcome-banner::after{content:"✿";position:absolute;right:18px;top:9px;color:rgba(0,98,51,.16);font-size:54px;line-height:1}
+    .welcome-banner h1{position:relative;z-index:1;margin:0;color:#181d19;font-size:clamp(27px,3.1vw,36px);line-height:1.14;letter-spacing:-.035em}
+    .welcome-banner p{position:relative;z-index:1;margin:7px 0 0;color:#515a54;font-size:15px}
+    .booking-card{width:100%;padding:23px 24px 20px;border-radius:19px}
+    .booking-head{margin:3px 0 17px}.booking-head .pin-pair{display:none}
+    .available-strip{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:12px 14px;border:1px solid #d2b24f;border-radius:13px;background:rgba(255,253,247,.95);box-shadow:0 4px 12px rgba(49,38,20,.08)}
+    .available-copy{display:flex;align-items:center;gap:11px}.available-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:#e5f1e8;color:var(--green);font-size:20px;font-weight:900}.available-title{display:block;font-size:14px;font-weight:850}.available-sub{display:block;margin-top:2px;color:#727970;font-size:12px}
+    .driver-stack{display:flex;align-items:center;padding-left:5px}.driver-chip{display:grid;place-items:center;width:33px;height:33px;margin-left:-5px;border:2px solid #fffdf7;border-radius:50%;background:#e9d8bd;color:#405345;font-size:10px;font-weight:850}.driver-chip:nth-child(2){background:#d9e8dc}.driver-chip:nth-child(3){background:#f1dfb2}.driver-rating{display:block;margin-top:1px;color:#b18c22;text-align:center;font-size:9px;letter-spacing:1px}
+    .booking-note{min-height:18px;margin:9px 0 0;color:#656d66;text-align:center;font-size:11px;font-weight:600}
+    .book-submit{min-height:58px;border-radius:16px;font-size:16px;box-shadow:0 5px 0 rgba(105,20,26,.16),0 8px 17px rgba(145,27,35,.2)}
+    .fare-caption{margin:9px 0 0;color:#656d66;text-align:center;font-size:12px}
+    .hero-copy{padding:10px 0 18px}.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid rgba(0,98,51,.25);border-radius:999px;background:rgba(255,253,247,.82);color:var(--green);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}.eyebrow-mark{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(212,175,55,.17)}
+    h1{max-width:610px;margin:22px 0 18px;font-size:clamp(42px,5.1vw,68px);line-height:1.02;letter-spacing:-.055em;font-weight:850;color:#202724}.hero-title-accent{color:var(--red)}
+    .hero-lede{max-width:520px;margin:0;color:#4b5550;font-size:18px;line-height:1.62}
+    .hero-points{display:flex;flex-wrap:wrap;gap:11px;margin-top:26px}.hero-point{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid rgba(0,98,51,.16);border-radius:999px;background:rgba(255,253,247,.76);color:#26372e;font-size:13px;font-weight:700}.check{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#e3f1e8;color:var(--green);font-size:13px;font-weight:900}
+    .trustline{display:flex;align-items:center;gap:11px;margin-top:28px;color:#58615c;font-size:13px}.trust-stars{color:#bd9421;letter-spacing:2px;font-size:16px}.trustline strong{color:#24332a}
+    .booking-card{position:relative;overflow:hidden;padding:26px 27px 23px;border:2px solid #d2b24f;border-radius:23px;background:rgba(255,253,247,.96);box-shadow:0 18px 44px rgba(51,38,17,.22),0 3px 8px rgba(52,39,14,.09);backdrop-filter:blur(5px)}
+    .booking-card::before{content:"";position:absolute;top:0;left:0;right:0;height:9px;background:url("assets/zellige-strip.jpg") center 48%/auto 45px repeat-x;border-bottom:1px solid rgba(212,175,55,.65)}
+    .booking-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:3px 0 19px}.booking-title{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.03em}.booking-sub{margin:5px 0 0;color:var(--muted);font-size:13px}.pin-pair{color:var(--green);font-size:25px;letter-spacing:7px}
+    .route-fields{position:relative;display:grid;gap:10px}.route-field{display:grid;grid-template-columns:25px 1fr 34px;align-items:center;gap:10px;min-height:61px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.route-dot{width:13px;height:13px;margin-left:4px;border:3px solid var(--green);border-radius:50%;box-shadow:0 0 0 4px #e8f2eb}.route-field.destination .route-dot{border-color:var(--red);box-shadow:0 0 0 4px #f8e8e6}.route-label{display:block;margin-bottom:3px;color:#788079;font-size:11px;font-weight:700}.route-input{width:100%;border:0;outline:0;background:transparent;color:#212823;font-size:15px;font-weight:700}.route-input::placeholder{color:#888f89;font-weight:500}.field-clear{width:30px;height:30px;border:0;border-radius:50%;background:#f1eee7;color:#74786f;font-size:18px}
+    .route-swap{position:absolute;right:17px;top:50%;z-index:1;transform:translateY(-50%);width:32px;height:32px;border:1px solid #dfd5c1;border-radius:9px;background:#fffdf7;color:#575d58;font-size:17px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+    .map-trigger{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:11px;padding:9px 12px;border:1px solid #e2d5b9;border-radius:10px;background:#fffdf7;color:var(--green);font-size:13px;font-weight:750}.map-picker{display:none;margin-top:10px;overflow:hidden;border:1px solid #d8c79e;border-radius:12px;background:#fff}.map-picker.open{display:block}.map-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-bottom:1px solid #eadfc8;background:#fffdf7}.map-tools span{color:#616a63;font-size:11px;font-weight:700}.map-targets{display:flex;gap:6px}.map-target{padding:6px 9px;border:1px solid #ded3bd;border-radius:7px;background:#fff;color:#475249;font-size:11px;font-weight:700}.map-target.active{border-color:var(--green);background:#e9f2eb;color:var(--green)}#route-map{height:230px;width:100%;background:#eee8da;z-index:0}.map-fallback{display:none;color:#81551d;font-size:12px}.map-fallback.show{display:block}.fallback-map{position:relative;height:190px;overflow:hidden;background:#f5eddd url("assets/background-4.jpg") center/cover no-repeat}.fallback-map::after{content:"";position:absolute;inset:0;background:rgba(255,253,247,.2);pointer-events:none}.fallback-route{position:absolute;left:30%;top:51%;width:40%;height:4px;border-radius:5px;background:var(--red);transform:rotate(-17deg);box-shadow:0 0 0 3px rgba(255,253,247,.75);z-index:1}.fallback-pin{position:absolute;z-index:2;display:grid;place-items:center;width:24px;height:24px;border:3px solid #fff;border-radius:50% 50% 50% 0;color:transparent;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.23)}.fallback-pin.pickup{left:27%;top:50%;background:var(--green)}.fallback-pin.destination{left:67%;top:34%;background:var(--red)}.fallback-label{position:absolute;z-index:2;padding:3px 7px;border-radius:5px;background:rgba(255,253,247,.92);color:#2c3730;font-size:11px;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.12)}.pickup-label{left:21%;top:67%}.destination-label{left:63%;top:19%}.map-fallback>p{margin:0;padding:8px 10px;background:#fffaf0;color:#746c5e;font-size:11px}
+    .price-area{margin-top:17px;padding:15px 16px 14px;border:1px solid #e4d5ad;border-radius:15px;background:linear-gradient(135deg,#fff9e8,#fffdf7)}.price-top{display:flex;align-items:center;justify-content:space-between;gap:8px}.price-label{font-size:14px;font-weight:800}.price-hint{color:#75786f;font-size:11px}.price-stepper{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:10px;margin-top:10px}.stepper-button{width:40px;height:40px;border:0;border-radius:50%;background:var(--green);color:white;font-size:24px;line-height:1;box-shadow:0 3px 7px rgba(0,98,51,.22)}.price-value{text-align:center;font-size:32px;line-height:1;font-weight:850;letter-spacing:-.04em;color:#171b18}.price-value small{font-size:15px;letter-spacing:0}.price-range{margin:8px 0 0;text-align:center;color:#71776f;font-size:11px}
+    .vehicle-list{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:14px}.vehicle{min-height:104px;padding:6px 7px 8px;border:1px solid #e7dcc2;border-radius:12px;background:#fffefa;color:#323a35;text-align:center;transition:border .16s,background .16s,transform .16s}.vehicle:hover{transform:translateY(-2px)}.vehicle.active{border:2px solid var(--red);background:#fff7f1;box-shadow:0 4px 10px rgba(193,39,45,.1)}.vehicle-photo{display:block;width:100%;height:60px;margin:0 auto 2px;object-fit:cover;object-position:center center;border-radius:7px;mix-blend-mode:multiply}.vehicle:last-child .vehicle-photo{object-fit:contain;padding:0 7px}.vehicle-name{display:block;font-size:12px;font-weight:800}.vehicle-price{display:block;margin-top:2px;color:#58615c;font-size:11px}
+    .book-submit{width:100%;min-height:58px;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;border:2px solid #d4af37;border-radius:16px;background:linear-gradient(135deg,#c1272d,#ab1f29);color:#fff;font-size:16px;font-weight:850;box-shadow:0 5px 0 rgba(105,20,26,.16),0 8px 17px rgba(145,27,35,.2);transition:transform .15s,box-shadow .15s}.book-submit:hover{transform:translateY(-1px);box-shadow:0 8px 16px rgba(145,27,35,.24)}.submit-arrow{color:#f2cf58;font-size:20px}.booking-note{min-height:18px;margin:9px 0 0;color:#656d66;text-align:center;font-size:11px;font-weight:600}
+
+    /* Main — how it works */
+    .how-section{position:relative;padding:84px 24px 92px;background-color:#f8f0e2;background-image:linear-gradient(rgba(251,245,235,.82),rgba(251,245,235,.88)),url("assets/background-6.jpg");background-size:cover;background-position:center;background-repeat:no-repeat}
+    .section-head{max-width:690px;margin:0 auto 42px;text-align:center}.section-kicker{margin:0 0 10px;color:var(--green);font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.section-title{margin:0;color:#202724;font-size:clamp(30px,3.2vw,43px);line-height:1.12;letter-spacing:-.04em}.section-description{margin:14px 0 0;color:#646b64;font-size:16px;line-height:1.6}
+    .steps{width:min(1100px,100%);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:19px}.step-card{position:relative;padding:27px 25px 25px;border:1px solid #e0d3b5;border-radius:18px;background:rgba(255,253,247,.94);box-shadow:0 7px 23px rgba(49,38,20,.08)}.step-number{display:grid;place-items:center;width:42px;height:42px;margin-bottom:20px;border:1px solid #e6d18b;border-radius:13px;background:#fff7da;color:#957415;font-size:17px;font-weight:900}.step-card:nth-child(2) .step-number{background:#e7f3e9;color:var(--green);border-color:#bdd7c4}.step-card:nth-child(3) .step-number{background:#f8e8e6;color:var(--red);border-color:#e9c7c4}.step-card h3{margin:0 0 8px;font-size:19px;letter-spacing:-.02em}.step-card p{margin:0;color:#66706b;font-size:14px;line-height:1.6}.step-arrow{position:absolute;top:42px;right:22px;color:#b99a3a;font-size:20px}
+
+    /* Main — trust / value section */
+    .benefits-section{position:relative;overflow:hidden;padding:84px 24px;background-color:#f7eddc;background-image:linear-gradient(90deg,rgba(251,245,235,.88),rgba(251,245,235,.68)),url("assets/background-5.jpg");background-size:cover;background-position:center 44%;background-repeat:no-repeat}
+    .benefits-inner{width:min(1100px,100%);margin:auto;display:grid;grid-template-columns:.9fr 1.1fr;align-items:center;gap:56px}.benefits-copy h2{margin:12px 0 14px;font-size:clamp(31px,3.6vw,46px);line-height:1.08;letter-spacing:-.045em}.benefits-copy p{max-width:480px;margin:0;color:#58615c;font-size:16px;line-height:1.65}.benefit-list{display:grid;grid-template-columns:1fr 1fr;gap:13px}.benefit{display:flex;gap:13px;align-items:flex-start;padding:17px 16px;border:1px solid rgba(0,98,51,.15);border-radius:15px;background:rgba(255,253,247,.9);box-shadow:0 5px 14px rgba(32,29,17,.06)}.benefit-icon{display:grid;place-items:center;flex:0 0 37px;height:37px;border-radius:12px;background:#e8f2ea;color:var(--green);font-size:19px}.benefit h3{margin:1px 0 5px;font-size:14px}.benefit p{margin:0;color:#68716b;font-size:12px;line-height:1.45}
+
+    /* Main — driver invitation */
+    .driver-section{position:relative;isolation:isolate;min-height:320px;display:flex;align-items:center;padding:60px 24px;background:#7f1f28 url("assets/background-7.jpg") center 58%/cover no-repeat;color:white}
+    .driver-section::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(29,28,24,.76),rgba(40,24,22,.48) 57%,rgba(29,28,24,.25))}
+    .driver-inner{width:min(1100px,100%);margin:auto;display:flex;align-items:center;justify-content:space-between;gap:35px}.driver-copy{max-width:650px}.driver-copy .section-kicker{color:#f0d35f}.driver-copy h2{margin:12px 0;font-size:clamp(30px,4vw,47px);line-height:1.08;letter-spacing:-.04em}.driver-copy p{max-width:590px;margin:0;color:rgba(255,255,255,.88);font-size:16px;line-height:1.6}.driver-cta{flex:0 0 auto;padding:15px 22px;border:1px solid #f2d66a;border-radius:10px;background:rgba(193,39,45,.82);color:white;text-decoration:none;font-weight:850;box-shadow:0 6px 18px rgba(0,0,0,.2)}.driver-cta:hover{background:rgba(193,39,45,.96)}
+
+    .dashboard-section{padding:66px 20px;background:linear-gradient(rgba(251,245,235,.92),rgba(251,245,235,.94)),url("assets/background-6.jpg") center/cover no-repeat}.dashboard-inner{width:min(1000px,100%);margin:auto}.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:20px}.dashboard-head h2{margin:0;font-size:clamp(25px,3vw,36px);letter-spacing:-.04em}.dashboard-head p{margin:6px 0 0;color:#647067;font-size:14px}.dashboard-auth{padding:11px 16px;border:1px solid #d2b24f;border-radius:10px;background:rgba(193,39,45,.92);color:#fff;font-weight:800}.dashboard-list{display:grid;gap:12px}.dashboard-empty,.ride-card{padding:18px;border:1.5px solid #d2b24f;border-radius:15px;background:rgba(255,253,247,.96);box-shadow:0 5px 14px rgba(49,38,20,.08)}.dashboard-empty{color:#66716a;text-align:center}.ride-card-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.ride-card h3{margin:0;font-size:17px}.ride-card p{margin:6px 0;color:#69736c;font-size:13px}.ride-state{padding:5px 9px;border-radius:999px;background:#e7f2e9;color:var(--green);font-size:11px;font-weight:800;white-space:nowrap}.ride-offers{display:grid;gap:8px;margin-top:12px}.offer-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px;border:1px solid #e4d8be;border-radius:10px;background:#fff}.offer-row button,.offer-form button,.ride-action{padding:8px 12px;border:0;border-radius:8px;background:var(--green);color:white;font-size:12px;font-weight:800}.offer-row strong{color:var(--green)}.offer-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}.offer-form input{width:100px;padding:8px;border:1px solid #d9ceb7;border-radius:8px;background:#fff}.offer-form button{background:var(--red)}.ride-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ride-action.secondary{background:#f2ead9;color:#3b443d}
+    .auth-modal{width:min(460px,calc(100% - 24px));padding:0;border:2px solid #d2b24f;border-radius:20px;background:#fffdf7;color:var(--ink);box-shadow:0 22px 70px rgba(15,22,17,.35)}.auth-modal::backdrop{background:rgba(22,30,26,.62);backdrop-filter:blur(3px)}.auth-modal[open]{animation:modal-in .18s ease-out}.auth-modal-inner{position:relative;padding:26px}.auth-close{position:absolute;top:14px;right:14px;width:34px;height:34px;border:1px solid #e6dcc7;border-radius:50%;background:white;color:#58615c;font-size:19px}.auth-modal h2{margin:0 34px 8px 0;font-size:24px}.auth-modal p{margin:0 0 18px;color:#69736c;font-size:13px;line-height:1.5}.auth-form{display:grid;gap:12px}.auth-form label{display:grid;gap:6px;color:#59635d;font-size:12px;font-weight:800}.auth-form input,.auth-form select{width:100%;min-height:43px;padding:10px 12px;border:1px solid #ddd2bb;border-radius:9px;background:white;color:#1e2322;font:inherit}.auth-form button{min-height:45px;border:0;border-radius:10px;background:var(--red);color:white;font-weight:850}.auth-status{min-height:18px;margin:10px 0 0!important;color:var(--green)!important;font-weight:750}.demo-code{padding:9px;border-radius:8px;background:#f8f0d9;color:#6d5617;text-align:center;font-size:13px;font-weight:850}.hidden{display:none!important}@keyframes modal-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .site-footer{position:relative;isolation:isolate;padding:0 24px 22px;background:#073f2b url("assets/background-5.jpg") center 61%/cover no-repeat;color:#fff}
+    .site-footer::before{content:"";display:block;height:17px;margin:0 -24px 42px;background:url("assets/zellige-strip.jpg") center 48%/auto 47px repeat-x;border-bottom:1px solid rgba(212,175,55,.65)}
+    .site-footer::after{content:"";position:absolute;inset:17px 0 0;z-index:-1;background:linear-gradient(105deg,rgba(0,67,43,.94),rgba(0,79,47,.91) 58%,rgba(148,27,34,.82))}
+    .footer-inner{width:min(1100px,100%);margin:auto}.footer-top{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr;gap:34px;padding-bottom:34px}.footer-brand{display:flex;align-items:center;gap:12px;margin-bottom:16px}.footer-brand .brand-mark-shell{width:54px;height:65px;flex-basis:54px;border-radius:13px}.footer-brand .brand-mark{width:44px;height:58px}.footer-brand .brand-name{font-size:24px}.footer-about{max-width:280px;margin:0;color:rgba(255,255,255,.8);font-size:13px;line-height:1.6}.footer-col h3{margin:6px 0 15px;color:#f0d35f;font-size:13px;letter-spacing:.06em;text-transform:uppercase}.footer-col a{display:block;width:fit-content;margin:10px 0;color:rgba(255,255,255,.85);font-size:13px;text-decoration:none}.footer-col a:hover{color:#ffe397;text-decoration:underline}.footer-bottom{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:18px;border-top:1px solid rgba(255,255,255,.23);color:rgba(255,255,255,.73);font-size:12px}.footer-bottom p{margin:0}.footer-legal{display:flex;gap:18px}.footer-legal a{color:inherit;text-decoration:none}.footer-legal a:hover{color:#ffe397}
+
+    @media(max-width:1000px){.header-inner{width:min(100% - 40px,760px);gap:18px}.brand{min-width:unset}.primary-nav{gap:18px}.primary-nav a{font-size:13px}.header-actions{gap:9px}.hero{min-height:unset;padding:32px 20px 44px}.hero-grid{width:min(690px,100%);grid-template-columns:1fr;gap:14px}.booking-card{padding:24px 20px 20px}.hero-lede{font-size:16px}.hero-point{font-size:12px;padding:8px 10px}.benefits-inner{gap:32px}}
+    @media(max-width:760px){.header-inner{width:calc(100% - 28px);min-height:76px;gap:12px}.brand{gap:8px;flex:1}.brand-mark-shell{width:49px;height:61px;flex-basis:49px;border-radius:12px}.brand-mark{width:41px;height:55px}.brand-name{font-size:23px}.primary-nav{display:none;position:absolute;top:calc(100% + 3px);left:0;right:0;padding:10px 20px 18px;align-items:stretch;flex-direction:column;gap:0;background:#9e1d25;border-bottom:2px solid var(--gold);box-shadow:0 12px 18px rgba(51,22,14,.18)}.primary-nav.open{display:flex}.primary-nav a{padding:13px 4px;border-bottom:1px solid rgba(255,255,255,.16);font-size:15px}.header-actions{gap:7px}.language{gap:5px;padding:5px 7px;font-size:12px}.ride-button{display:none}.menu-button{display:inline-grid;place-items:center}.hero{min-height:unset;padding:56px 18px 60px;background-size:cover;background-position:center top}.hero-grid{grid-template-columns:1fr;gap:28px;max-width:560px}.hero-copy{padding:0}.hero h1{font-size:clamp(42px,11vw,58px);margin:18px 0 13px}.hero-lede{font-size:16px}.hero-points{margin-top:18px;gap:8px}.hero-point{font-size:11px}.trustline{margin-top:19px}.booking-card{padding:23px 16px 19px;border-radius:19px}.booking-title{font-size:21px}.price-value{font-size:30px}.how-section{padding:65px 18px 70px}.section-head{margin-bottom:29px}.section-description{font-size:14px}.steps{grid-template-columns:1fr;gap:12px;max-width:560px}.step-card{padding:20px 19px}.step-number{margin-bottom:14px}.step-arrow{top:30px}.benefits-section{padding:65px 18px;background-position:58% center}.benefits-inner{grid-template-columns:1fr;gap:25px;max-width:580px}.benefit-list{gap:10px}.benefit{padding:14px 12px;gap:9px}.benefit-icon{flex-basis:32px;height:32px;font-size:16px}.benefit h3{font-size:13px}.benefit p{font-size:11px}.driver-section{min-height:unset;padding:56px 20px;background-position:center}.driver-inner{flex-direction:column;align-items:flex-start;gap:23px}.driver-copy h2{font-size:34px}.driver-cta{padding:13px 18px}.site-footer{padding:0 18px 20px}.site-footer::before{margin:0 -18px 32px}.footer-top{grid-template-columns:1fr 1fr;gap:27px 22px}.footer-bottom{align-items:flex-start;flex-direction:column}.footer-legal{gap:14px}}
+    @media(max-width:420px){.brand-name{font-size:20px}.header-inner{width:calc(100% - 20px)}.language{gap:3px;padding:5px 6px}.menu-button{width:38px;height:38px}.route-field{grid-template-columns:22px 1fr 29px;padding:8px}.route-input{font-size:14px}.vehicle-list{gap:6px}.vehicle{padding:6px 4px}.vehicle-photo{height:52px}.vehicle-name{font-size:11px}.benefit-list{grid-template-columns:1fr}.hero-point{font-size:10px}}
+    /* Responsive override for compact tablets and phones */
+    @media(max-width:1050px){body{width:100%;overflow-x:hidden}.site-header,.hero,.hero-grid,.booking-card{min-width:0;max-width:100%}.header-inner{width:calc(100% - 28px);min-height:76px;gap:10px}.brand{min-width:0;flex:1;gap:8px}.header-actions{flex:0 0 auto;gap:7px}.primary-nav{display:none;position:absolute;top:calc(100% + 3px);left:0;right:0;padding:10px 20px 18px;align-items:stretch;flex-direction:column;gap:0;background:#9e1d25;border-bottom:2px solid var(--gold);box-shadow:0 12px 18px rgba(51,22,14,.18)}.primary-nav.open{display:flex}.primary-nav a{padding:13px 4px;border-bottom:1px solid rgba(255,255,255,.16);font-size:15px}.ride-button{display:none}.menu-button{display:inline-grid;place-items:center}.hero{min-height:0;padding:26px 14px 40px;background-size:cover;background-position:center top}.hero-grid{width:100%;max-width:690px;grid-template-columns:1fr;gap:13px}.hero .welcome-banner h1{font-size:clamp(25px,5vw,32px);line-height:1.15;margin:0}.welcome-banner{padding:17px 18px}.booking-card{padding:23px 17px 19px}.price-top{flex-wrap:wrap}.vehicle-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.vehicle{min-width:0}.vehicle-photo{height:54px}.available-strip{min-width:0}.map-tools{flex-wrap:wrap}.site-footer{overflow:hidden}}
+    @media(max-width:480px){.header-inner{width:calc(100% - 20px)}.brand-mark-shell{width:45px;height:56px;flex-basis:45px}.brand-mark{width:38px;height:51px}.brand-name{font-size:20px}.hero{padding:20px 10px 32px}.hero-grid{gap:10px}.welcome-banner{padding:15px 15px}.hero .welcome-banner h1{font-size:26px}.welcome-banner p{font-size:13px}.booking-card{padding:21px 12px 17px;border-radius:17px}.booking-title{font-size:19px}.booking-sub{font-size:12px}.route-field{grid-template-columns:20px minmax(0,1fr) 29px;gap:7px;padding:8px}.route-input{min-width:0;font-size:13px}.route-swap{right:12px}.price-area{padding:13px 10px}.price-hint{font-size:10px}.price-stepper{grid-template-columns:36px minmax(0,1fr) 36px;gap:6px}.stepper-button{width:35px;height:35px}.price-value{font-size:28px}.vehicle-list{gap:5px}.vehicle{padding:5px 3px;min-height:95px}.vehicle-photo{height:47px}.vehicle-name{font-size:10px}.vehicle-price{font-size:10px}.available-strip{padding:9px 9px}.available-icon{width:31px;height:31px}.available-title{font-size:12px}.available-sub{font-size:10px}.driver-chip{width:28px;height:28px;font-size:9px}#route-map{height:190px}.how-section,.benefits-section{padding-left:12px;padding-right:12px}}
+    /* Decorative treatment to match the selected zellige booking-screen reference */
+    .city-picker{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 11px;padding:9px 12px;border:1px solid #e4d5ad;border-radius:10px;background:#fffdf7}.city-picker label{color:#687169;font-size:12px;font-weight:750}.city-picker select{max-width:68%;border:0;outline:0;background:transparent;color:#202724;font:inherit;font-size:13px;font-weight:800;text-align:right}.route-fields{padding:14px 12px 10px;border:1.5px solid #d2b24f;border-radius:13px;background:rgba(255,255,255,.94);box-shadow:0 4px 11px rgba(49,38,20,.07)}
+    .route-fields::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;border-radius:12px 12px 0 0;background:url("assets/zellige-strip.jpg") center 48%/auto 42px repeat-x}
+    .route-field{border:0;border-bottom:1px solid #e3d7be;border-radius:0;background:transparent;padding:8px 8px;min-height:59px}.route-field:last-of-type{border-bottom:0}
+    .price-area{position:relative;overflow:hidden;margin-top:16px;padding:21px 16px 14px;border:1.5px solid #d2b24f;border-radius:15px;background:linear-gradient(135deg,rgba(255,249,232,.97),rgba(255,253,247,.96)),url("assets/background-6.jpg") center/cover no-repeat;box-shadow:0 4px 11px rgba(49,38,20,.07)}
+    .price-area::before{content:"";position:absolute;top:0;left:0;right:0;height:8px;background:url("assets/zellige-strip.jpg") center 48%/auto 42px repeat-x}
+    .vehicle{position:relative;overflow:hidden;padding:15px 7px 11px;border-color:#c9a74b;background:rgba(255,253,247,.97)}
+    .vehicle::before,.vehicle::after{content:"";position:absolute;left:3px;right:3px;height:8px;z-index:1;background:url("assets/zellige-strip.jpg") center 48%/auto 39px repeat-x;pointer-events:none}
+    .vehicle::before{top:3px}.vehicle::after{bottom:3px}
+    .vehicle-photo{height:55px;margin:0 auto 3px;border-radius:5px}
+    .vehicle.active{border:2px solid var(--red);background:#fff7f1}
+    .available-strip{position:relative;overflow:hidden;padding-top:17px;border-color:#c9a74b;background:rgba(255,253,247,.97)}
+    .available-strip::before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:url("assets/zellige-strip.jpg") center 48%/auto 39px repeat-x}
+    .available-icon{border-radius:9px;background:var(--green);color:#f4d55d}
+    .payment-options{display:flex;flex-wrap:wrap;gap:10px 17px;margin:13px 0 0;padding:8px 11px 10px;border:1px solid #e5d8bd;border-radius:11px;background:rgba(255,253,247,.92)}.payment-options legend{padding:0 5px;color:#6c756e;font-size:11px;font-weight:800}.payment-options label{display:flex;align-items:center;gap:6px;color:#333d36;font-size:12px;font-weight:700}.payment-options input{accent-color:#006233}
+    .book-submit{position:relative;isolation:isolate;min-height:64px;margin-top:18px;border:0;border-radius:0;background:transparent;box-shadow:none;clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);}
+    .book-submit::before{content:"";position:absolute;inset:0;z-index:-2;background:#d4af37}
+    .book-submit::after{content:"";position:absolute;inset:3px;z-index:-1;background:linear-gradient(120deg,#c1272d,#ae2029);clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%)}
+    .book-submit>span{position:relative;z-index:1}.book-submit:hover{transform:translateY(-1px);box-shadow:none}
+    .cta-copy{display:flex;flex-direction:column;align-items:center;gap:2px}.cta-copy strong{font-size:17px;line-height:1.2}.cta-copy small{color:#f5d66b;font-size:12px;font-weight:600;line-height:1.2}.submit-arrow{position:absolute;right:28px;top:50%;transform:translateY(-50%);font-size:25px}
+    @media(max-width:480px){.route-fields{padding:13px 8px 7px}.route-field{min-height:54px;padding:7px 5px}.price-area{padding:19px 10px 12px}.vehicle{padding:14px 3px 10px;min-height:95px}.vehicle-photo{height:45px}.available-strip{padding-top:15px}.book-submit{min-height:58px}.submit-arrow{right:22px}}
+    @media(max-width:1050px){.dashboard-section{padding:50px 14px}.dashboard-inner{max-width:760px}.dashboard-head{align-items:flex-start}.auth-modal-inner{padding:23px}}
+    @media(max-width:480px){.dashboard-section{padding:40px 10px}.dashboard-head{flex-direction:column;align-items:stretch;gap:12px}.dashboard-auth{width:100%}.ride-card{padding:14px}.ride-card-head{flex-direction:column;align-items:flex-start}.offer-row{align-items:flex-start;flex-direction:column}.offer-form{align-items:stretch}.offer-form label{display:flex;justify-content:space-between;gap:8px}.offer-form input{width:100px}.auth-modal-inner{padding:22px 16px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="SimpleRide, accueil">
+        <span class="brand-mark-shell"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span>
+        <span class="brand-copy"><span class="brand-name"><span class="simple">Simple</span><span class="ride">Ride</span></span></span>
+      </a>
+      <nav class="primary-nav" id="main-nav" aria-label="Main navigation">
+        <a href="#comment" data-fr="Comment ça marche" data-en="How it works">Comment ça marche</a>
+        <a href="#chauffeurs" data-fr="Chauffeurs" data-en="Drivers">Chauffeurs</a>
+        <a href="#my-trips" data-fr="Mes trajets" data-en="My rides">Mes trajets</a>
+        <a href="#driver-dashboard" data-fr="Espace chauffeur" data-en="Driver area">Espace chauffeur</a>
+      </nav>
+      <div class="header-actions">
+        <div class="language" aria-label="Language">
+          <button class="active" id="lang-fr" type="button" aria-pressed="true">FR</button><span class="divider">|</span><button id="lang-en" type="button" aria-pressed="false">EN</button>
+        </div>
+        <button class="ride-button" id="ride-cta" type="button"><span id="ride-cta-label" data-fr="Demander un trajet" data-en="Request a ride">Demander un trajet</span> <span aria-hidden="true">→</span></button>
+        <button class="menu-button" id="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="main-nav">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-grid">
+        <div class="welcome-banner">
+          <h1 id="hero-title" data-fr="Où allez-vous aujourd’hui ?" data-en="Where are you going today?">Où allez-vous aujourd’hui ?</h1>
+          <p data-fr="Choisissez votre trajet et proposez votre prix." data-en="Choose your route and suggest your fare.">Choisissez votre trajet et proposez votre prix.</p>
+        </div>
+
+        <form class="booking-card" id="booking-form">
+          <div class="booking-head">
+            <div><h2 class="booking-title" data-fr="Votre trajet" data-en="Your ride">Votre trajet</h2><p class="booking-sub" data-fr="Indiquez le départ et l’arrivée" data-en="Set your pickup and destination">Indiquez le départ et l’arrivée</p></div>
+          </div>
+          <div class="city-picker"><label for="ride-city" data-fr="Ville" data-en="City">Ville</label><select id="ride-city"><option>Casablanca</option><option>Agadir</option><option>Rabat</option><option>Marrakech</option><option>Tangier</option><option>Fes</option><option>Meknes</option><option>Oujda</option><option>Tetouan</option><option>Kenitra</option><option>Safi</option><option>El Jadida</option></select></div>
+          <div class="route-fields">
+            <label class="route-field">
+              <span class="route-dot" aria-hidden="true"></span>
+              <span><span class="route-label" data-fr="Départ" data-en="Pickup">Départ</span><input class="route-input" id="pickup" type="text" value="Maarif, Casablanca" aria-label="Pickup location"></span>
+              <button class="field-clear" id="clear-pickup" type="button" aria-label="Clear pickup">×</button>
+            </label>
+            <label class="route-field destination">
+              <span class="route-dot" aria-hidden="true"></span>
+              <span><span class="route-label" data-fr="Arrivée" data-en="Destination">Arrivée</span><input class="route-input" id="destination" type="text" value="Sidi Maarouf, Casablanca" aria-label="Destination"></span>
+              <span></span>
+            </label>
+            <button class="route-swap" id="swap-route" type="button" aria-label="Swap pickup and destination">↕</button>
+          </div>
+          <button class="map-trigger" id="map-toggle" type="button" aria-expanded="true"><span aria-hidden="true">⌖</span><span data-fr="Carte du trajet" data-en="Route map">Carte du trajet</span></button>
+          <div class="map-picker open" id="map-picker">
+            <div class="map-tools"><span data-fr="Choisissez le point à déplacer" data-en="Choose which point to move">Choisissez le point à déplacer</span><div class="map-targets"><button class="map-target active" id="target-pickup" type="button" data-fr="Départ" data-en="Pickup">Départ</button><button class="map-target" id="target-destination" type="button" data-fr="Arrivée" data-en="Destination">Arrivée</button></div></div>
+            <div id="route-map" role="application" aria-label="Map for choosing pickup and destination"></div>
+            <div class="map-fallback" id="map-fallback"><div class="fallback-map" role="img" aria-label="Decorative route map"><span class="fallback-route"></span><span class="fallback-pin pickup">●</span><span class="fallback-pin destination">●</span><span class="fallback-label pickup-label" data-fr="Départ" data-en="Pickup">Départ</span><span class="fallback-label destination-label" data-fr="Arrivée" data-en="Destination">Arrivée</span></div><p data-fr="Aperçu cartographique. La carte interactive charge si la connexion est disponible." data-en="Map preview. The interactive map loads when a connection is available.">Aperçu cartographique. La carte interactive charge si la connexion est disponible.</p></div>
+          </div>
+          <div class="price-area">
+            <div class="price-top"><span class="price-label" data-fr="Proposez votre tarif" data-en="Suggest your fare">Proposez votre tarif</span><span class="price-hint" data-fr="Prix en dirhams" data-en="Price in dirhams">Prix en dirhams</span></div>
+            <div class="price-stepper"><button class="stepper-button" id="price-minus" type="button" aria-label="Lower fare">−</button><div class="price-value"><span id="price-number">35</span> <small>DH</small></div><button class="stepper-button" id="price-plus" type="button" aria-label="Raise fare">+</button></div>
+            <p class="price-range" data-fr="Le chauffeur peut accepter ou proposer un autre prix." data-en="The driver can accept or suggest another fare.">Le chauffeur peut accepter ou proposer un autre prix.</p>
+          </div>
+          <div class="vehicle-list" aria-label="Choose a vehicle">
+            <button class="vehicle active" type="button" data-vehicle="car" data-price="35" aria-pressed="true"><img class="vehicle-photo" src="assets/car-photo.png" alt=""><span class="vehicle-name" data-fr="Voiture" data-en="Car">Voiture</span><span class="vehicle-price">35 DH</span></button>
+            <button class="vehicle" type="button" data-vehicle="taxi" data-price="35" aria-pressed="false"><img class="vehicle-photo" src="assets/taxi-photo.png" alt=""><span class="vehicle-name" data-fr="Taxi" data-en="Taxi">Taxi</span><span class="vehicle-price">~35 DH</span></button>
+            <button class="vehicle" type="button" data-vehicle="moto" data-price="25" aria-pressed="false"><img class="vehicle-photo" src="assets/motorcycle-photo.png" alt=""><span class="vehicle-name" data-fr="Moto" data-en="Moto">Moto</span><span class="vehicle-price">~25 DH</span></button>
+          </div>
+          <div class="available-strip">
+            <div class="available-copy"><span class="available-icon" aria-hidden="true">%</span><span><span class="available-title" data-fr="Offres des chauffeurs" data-en="Driver offers">Offres des chauffeurs</span><span class="available-sub" data-fr="Les propositions s’afficheront ici" data-en="Offers will appear here">Les propositions s’afficheront ici</span></span></div>
+            <div class="driver-stack" aria-hidden="true"><span class="driver-chip">1</span><span class="driver-chip">2</span><span class="driver-chip">3</span></div>
+          </div>
+          <fieldset class="payment-options"><legend data-fr="Paiement" data-en="Payment">Paiement</legend><label><input type="radio" name="payment-method" value="cash" checked><span data-fr="Espèces au chauffeur" data-en="Cash to driver">Espèces au chauffeur</span></label><label><input type="radio" name="payment-method" value="card"><span data-fr="Carte (test)" data-en="Card (test)">Carte (test)</span></label></fieldset>
+          <button class="book-submit" type="submit"><span class="cta-copy"><strong data-fr="Demander un trajet" data-en="Request a ride">Demander un trajet</strong><small data-fr="Proposez votre prix directement" data-en="Suggest your fare directly">Proposez votre prix directement</small></span><span class="submit-arrow" aria-hidden="true">→</span></button>
+          <p class="booking-note" id="booking-note" role="status" aria-live="polite" data-fr="Le prix est convenu avec le chauffeur avant le départ." data-en="Agree on the fare with your driver before departure.">Le prix est convenu avec le chauffeur avant le départ.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="how-section" id="comment" aria-labelledby="how-title">
+      <div class="section-head"><p class="section-kicker" data-fr="Simple, du début à la fin" data-en="Simple, from start to finish">Simple, du début à la fin</p><h2 class="section-title" id="how-title" data-fr="Votre trajet en trois étapes" data-en="Your ride in three steps">Votre trajet en trois étapes</h2><p class="section-description" data-fr="Vous gardez le contrôle à chaque étape : du prix proposé jusqu’à l’arrivée." data-en="You stay in control at every step, from your first offer to arrival.">Vous gardez le contrôle à chaque étape : du prix proposé jusqu’à l’arrivée.</p></div>
+      <div class="steps">
+        <article class="step-card"><span class="step-number">01</span><span class="step-arrow" aria-hidden="true">↗</span><h3 data-fr="Indiquez votre trajet" data-en="Set your route">Indiquez votre trajet</h3><p data-fr="Saisissez votre point de départ et votre destination en quelques secondes." data-en="Enter your pickup and destination in just a few seconds.">Saisissez votre point de départ et votre destination en quelques secondes.</p></article>
+        <article class="step-card"><span class="step-number">02</span><span class="step-arrow" aria-hidden="true">↗</span><h3 data-fr="Proposez votre prix" data-en="Name your fare">Proposez votre prix</h3><p data-fr="Choisissez un tarif clair. Les chauffeurs peuvent l’accepter ou vous répondre." data-en="Choose a clear fare. Drivers can accept it or send a counter-offer.">Choisissez un tarif clair. Les chauffeurs peuvent l’accepter ou vous répondre.</p></article>
+        <article class="step-card"><span class="step-number">03</span><span class="step-arrow" aria-hidden="true">✓</span><h3 data-fr="Partez sereinement" data-en="Ride with confidence">Partez sereinement</h3><p data-fr="Consultez le profil du chauffeur, confirmez l’offre et suivez votre trajet." data-en="Review your driver's profile, confirm the offer, and follow your trip.">Consultez le profil du chauffeur, confirmez l’offre et suivez votre trajet.</p></article>
+      </div>
+    </section>
+
+    <section class="benefits-section" id="avantages" aria-labelledby="benefits-title">
+      <div class="benefits-inner">
+        <div class="benefits-copy"><p class="section-kicker" data-fr="La confiance avant tout" data-en="Trust comes first">La confiance avant tout</p><h2 id="benefits-title" data-fr="Un trajet clair. Un prix juste." data-en="A clear ride. A fair fare.">Un trajet clair. Un prix juste.</h2><p data-fr="SimpleRide met en relation passagers et chauffeurs, avec un tarif discuté et accepté avant le départ. Pas de surprise à l’arrivée." data-en="SimpleRide connects passengers and drivers with a fare discussed and agreed before departure. No surprises at the destination.">SimpleRide met en relation passagers et chauffeurs, avec un tarif discuté et accepté avant le départ. Pas de surprise à l’arrivée.</p></div>
+        <div class="benefit-list">
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">✓</span><div><h3 data-fr="Chauffeurs vérifiés" data-en="Verified drivers">Chauffeurs vérifiés</h3><p data-fr="Consultez les profils et les évaluations avant d’accepter." data-en="Review profiles and ratings before you accept.">Consultez les profils et les évaluations avant d’accepter.</p></div></article>
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">◇</span><div><h3 data-fr="Prix convenu" data-en="Agreed fare">Prix convenu</h3><p data-fr="Le tarif est confirmé avec le chauffeur avant le départ." data-en="Confirm the fare with your driver before departure.">Le tarif est confirmé avec le chauffeur avant le départ.</p></div></article>
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">⌖</span><div><h3 data-fr="Trajet suivi" data-en="Trip tracking">Trajet suivi</h3><p data-fr="Partagez votre trajet et gardez vos proches informés." data-en="Share your ride and keep the people close to you informed.">Partagez votre trajet et gardez vos proches informés.</p></div></article>
+          <article class="benefit"><span class="benefit-icon" aria-hidden="true">♡</span><div><h3 data-fr="À votre rythme" data-en="On your terms">À votre rythme</h3><p data-fr="Choisissez le véhicule et le tarif qui vous conviennent." data-en="Choose the vehicle and fare that work for you.">Choisissez le véhicule et le tarif qui vous conviennent.</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="driver-section" id="chauffeurs" aria-labelledby="driver-title">
+      <div class="driver-inner"><div class="driver-copy"><p class="section-kicker" data-fr="Vous conduisez ?" data-en="Do you drive?">Vous conduisez ?</p><h2 id="driver-title" data-fr="Votre route. Vos revenus." data-en="Your route. Your earnings.">Votre route. Your earnings.</h2><p data-fr="Rejoignez SimpleRide, recevez des demandes près de vous et convenez du tarif directement avec vos passagers." data-en="Join SimpleRide, receive ride requests nearby, and agree on the fare directly with your passengers.">Rejoignez SimpleRide, recevez des demandes près de vous et convenez du tarif directement avec vos passagers.</p></div><a class="driver-cta" href="#driver-dashboard" data-open-auth="driver"><span data-fr="Devenir chauffeur" data-en="Become a driver">Devenir chauffeur</span> <span aria-hidden="true">→</span></a></div>
+    </section>
+
+    <section class="dashboard-section" id="my-trips">
+      <div class="dashboard-inner"><div class="dashboard-head"><div><h2 data-fr="Mes trajets" data-en="My rides">Mes trajets</h2><p data-fr="Consultez vos demandes et acceptez une offre." data-en="Review requests and accept a driver offer.">Consultez vos demandes et acceptez une offre.</p></div><button class="dashboard-auth" type="button" data-open-auth="rider" data-fr="Connexion passager" data-en="Rider sign-in">Connexion passager</button></div><div class="dashboard-list" id="rider-rides"><div class="dashboard-empty" data-fr="Connectez-vous pour voir vos trajets." data-en="Sign in to see your rides.">Connectez-vous pour voir vos trajets.</div></div></div>
+    </section>
+
+    <section class="dashboard-section" id="driver-dashboard">
+      <div class="dashboard-inner"><div class="dashboard-head"><div><h2 data-fr="Espace chauffeur" data-en="Driver area">Espace chauffeur</h2><p data-fr="Parcourez les demandes de votre ville et envoyez votre offre." data-en="Browse ride requests in your city and send an offer.">Parcourez les demandes de votre ville et envoyez votre offre.</p></div><button class="dashboard-auth" type="button" data-open-auth="driver" data-fr="Connexion chauffeur" data-en="Driver sign-in">Connexion chauffeur</button></div><div class="dashboard-list" id="driver-rides"><div class="dashboard-empty" data-fr="Connectez-vous comme chauffeur pour voir les demandes." data-en="Sign in as a driver to see requests.">Connectez-vous comme chauffeur pour voir les demandes.</div></div></div>
+    </section>
+  </main>
+
+  <dialog class="auth-modal" id="auth-modal" aria-labelledby="auth-title">
+    <div class="auth-modal-inner"><button class="auth-close" id="auth-close" type="button" aria-label="Close">×</button><h2 id="auth-title" data-fr="Connectez-vous" data-en="Sign in">Connectez-vous</h2><p data-fr="Entrez votre numéro. En mode démo, aucun SMS réel n’est envoyé." data-en="Enter your phone number. In demo mode, no real SMS is sent.">Entrez votre numéro. En mode démo, aucun SMS réel n’est envoyé.</p>
+      <form class="auth-form" id="otp-request-form"><label><span data-fr="Votre numéro de téléphone" data-en="Your phone number">Votre numéro de téléphone</span><input id="auth-phone" type="tel" autocomplete="tel" placeholder="+212 6…" required></label><label><span data-fr="Ville principale" data-en="Main city">Ville principale</span><select id="auth-city"><option>Agadir</option><option>Casablanca</option><option>Rabat</option><option>Marrakech</option><option>Tangier</option><option>Fes</option><option>Meknes</option><option>Oujda</option><option>Tetouan</option><option>Kenitra</option><option>Safi</option><option>El Jadida</option></select></label><label><span data-fr="Type de compte" data-en="Account type">Type de compte</span><select id="auth-role"><option value="rider" data-fr="Passager" data-en="Rider">Passager</option><option value="driver" data-fr="Chauffeur" data-en="Driver">Chauffeur</option></select></label><button type="submit" id="send-otp" data-fr="Recevoir un code" data-en="Get a code">Recevoir un code</button></form>
+      <form class="auth-form hidden" id="otp-verify-form"><label><span data-fr="Code de vérification" data-en="Verification code">Code de vérification</span><input id="auth-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" required></label><button type="submit" data-fr="Confirmer" data-en="Verify">Confirmer</button></form><div class="demo-code hidden" id="demo-code"></div><p class="auth-status" id="auth-status" role="status"></p>
+    </div>
+  </dialog>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div>
+          <div class="footer-brand"><span class="brand-mark-shell"><img class="brand-mark" src="assets/logo-mark.png" alt=""></span><span class="brand-name"><span class="simple">Simple</span><span class="ride">Ride</span></span></div>
+          <p class="footer-about" data-fr="Des trajets urbains plus simples, avec un prix discuté et convenu avant le départ." data-en="Simpler city rides, with a fare discussed and agreed before departure.">Des trajets urbains plus simples, avec un prix discuté et convenu avant le départ.</p>
+        </div>
+        <div class="footer-col"><h3 data-fr="Découvrir" data-en="Explore">Découvrir</h3><a href="#top" data-fr="Demander un trajet" data-en="Request a ride">Demander un trajet</a><a href="#comment" data-fr="Comment ça marche" data-en="How it works">Comment ça marche</a><a href="#avantages" data-fr="Sécurité et avantages" data-en="Safety and benefits">Sécurité et avantages</a></div>
+        <div class="footer-col"><h3 data-fr="Chauffeurs" data-en="Drivers">Chauffeurs</h3><a href="#chauffeurs" data-fr="Rejoindre SimpleRide" data-en="Join SimpleRide">Rejoindre SimpleRide</a><a href="#chauffeurs" data-fr="Nos engagements" data-en="Our commitments">Nos engagements</a></div>
+        <div class="footer-col"><h3 data-fr="Contact" data-en="Contact">Contact</h3><a href="#contact" data-fr="Aide et assistance" data-en="Help and support">Aide et assistance</a><a href="#contact" data-fr="Nous écrire" data-en="Get in touch">Nous écrire</a></div>
+      </div>
+      <div class="footer-bottom"><p>© 2026 SimpleRide · <span data-fr="Tous droits réservés" data-en="All rights reserved">Tous droits réservés</span></p><div class="footer-legal"><a href="#contact" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a><a href="#contact" data-fr="Conditions d’utilisation" data-en="Terms of use">Conditions d’utilisation</a></div></div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const $ = (q, root=document) => root.querySelector(q);
+    const $$ = (q, root=document) => [...root.querySelectorAll(q)];
+    const TOKEN_KEY = 'simpleride-demo-token';
+    let token = localStorage.getItem(TOKEN_KEY) || '';
+    let currentUser = null;
+    let pendingRide = false;
+    let selectedVehicle = 'car';
+    let fare = 35;
+    let pickupCoords = [33.5896, -7.6321];
+    let destinationCoords = [33.5312, -7.6605];
+    let activeMapTarget = 'pickup';
+    let routeMap = null, pickupMarker = null, destinationMarker = null, routeLine = null;
+    const cityCenters = {Agadir:[30.4278,-9.5981],Casablanca:[33.5731,-7.5898],Rabat:[34.0209,-6.8416],Marrakech:[31.6295,-7.9811],Tangier:[35.7595,-5.8340],Fes:[34.0331,-5.0003],Meknes:[33.8935,-5.5473],Oujda:[34.6814,-1.9086],Tetouan:[35.5889,-5.3626],Kenitra:[34.2610,-6.5802],Safi:[32.2994,-9.2372],'El Jadida':[33.2316,-8.5007]};
+    const mapToggle=$('#map-toggle'), mapPanel=$('#map-picker'), mapFallback=$('#map-fallback');
+    const authDialog=$('#auth-modal'), authStatus=$('#auth-status');
+
+    async function api(path, options={}) {
+      const headers = {...(options.headers || {})};
+      if (options.body && typeof options.body !== 'string') { headers['Content-Type']='application/json'; options.body=JSON.stringify(options.body); }
+      if (token) headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(path,{...options,headers});
+      let data={}; try { data=await response.json(); } catch {}
+      if(!response.ok) throw new Error(data.error || `Request failed (${response.status})`);
+      return data;
+    }
+    function setLanguage(language){
+      document.documentElement.lang=language;
+      $$('[data-fr][data-en]').forEach(item=>{item.textContent=item.dataset[language]});
+      [$('#lang-fr'),$('#lang-en')].forEach(button=>{const selected=button.id===`lang-${language}`;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',String(selected))});
+      if(routeMap) setTimeout(()=>routeMap.invalidateSize(),100);
+      if(token) refreshDashboards();
+    }
+    [$('#lang-fr'),$('#lang-en')].forEach(button=>button.addEventListener('click',()=>setLanguage(button.id==='lang-en'?'en':'fr')));
+
+    const menuButton=$('#menu-toggle'), nav=$('#main-nav');
+    menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',open?'Close menu':'Open menu');menuButton.textContent=open?'×':'☰'});
+    $$('#main-nav a').forEach(link=>link.addEventListener('click',()=>nav.classList.remove('open')));
+    $('#ride-cta').addEventListener('click',()=>$('#pickup').focus());
+
+    function openAuth(role='rider', forRide=false){
+      pendingRide=forRide;
+      $('#auth-role').value=role;
+      $('#otp-request-form').classList.remove('hidden');
+      $('#otp-verify-form').classList.add('hidden');
+      $('#demo-code').classList.add('hidden');
+      authStatus.textContent='';
+      if(!authDialog.open) authDialog.showModal();
+    }
+    $$('.dashboard-auth,[data-open-auth]').forEach(button=>button.addEventListener('click',event=>{event.preventDefault();openAuth(button.dataset.openAuth || (button.closest('#driver-dashboard')?'driver':'rider'))}));
+    $('#auth-close').addEventListener('click',()=>authDialog.close());
+    authDialog.addEventListener('click',event=>{if(event.target===authDialog)authDialog.close()});
+
+    $('#otp-request-form').addEventListener('submit',async event=>{
+      event.preventDefault(); authStatus.textContent=document.documentElement.lang==='fr'?'Envoi du code de démonstration…':'Preparing demo code…';
+      try{
+        const result=await api('/api/auth/request-otp',{method:'POST',body:{phone:$('#auth-phone').value,city:$('#auth-city').value}});
+        $('#otp-request-form').classList.add('hidden');$('#otp-verify-form').classList.remove('hidden');
+        $('#demo-code').textContent=(document.documentElement.lang==='fr'?'Code démo : ':'Demo code: ')+(result.demo_code || '');
+        $('#demo-code').classList.toggle('hidden',!result.demo_code);
+        authStatus.textContent=result.demo_code?(document.documentElement.lang==='fr'?'Aucun SMS réel envoyé.':'No real SMS was sent.'):result.message;
+        $('#auth-code').focus();
+      }catch(error){authStatus.textContent=error.message}
+    });
+    $('#otp-verify-form').addEventListener('submit',async event=>{
+      event.preventDefault();authStatus.textContent='…';
+      try{
+        const result=await api('/api/auth/verify-otp',{method:'POST',body:{phone:$('#auth-phone').value,code:$('#auth-code').value,role:$('#auth-role').value,city:$('#auth-city').value}});
+        token=result.token;currentUser=result.user;localStorage.setItem(TOKEN_KEY,token);
+        authDialog.close();await refreshDashboards();
+        if(pendingRide){pendingRide=false;await createRide()}
+      }catch(error){authStatus.textContent=error.message}
+    });
+
+    let fareNode=$('#price-number');
+    function setFare(value){fare=Math.max(10,Math.min(5000,Number(value)||10));fareNode.textContent=String(fare)}
+    $('#price-minus').addEventListener('click',()=>setFare(fare-1));
+    $('#price-plus').addEventListener('click',()=>setFare(fare+1));
+    $$('.vehicle').forEach(vehicle=>vehicle.addEventListener('click',()=>{$$('.vehicle').forEach(item=>{item.classList.remove('active');item.setAttribute('aria-pressed','false')});vehicle.classList.add('active');vehicle.setAttribute('aria-pressed','true');selectedVehicle=vehicle.dataset.vehicle;setFare(vehicle.dataset.price)}));
+    $('#clear-pickup').addEventListener('click',()=>{ $('#pickup').value=''; $('#pickup').focus(); });
+    $('#swap-route').addEventListener('click',()=>{const p=$('#pickup'),d=$('#destination');[p.value,d.value]=[d.value,p.value];[pickupCoords,destinationCoords]=[destinationCoords,pickupCoords];drawRoute()});
+
+    function drawRoute(){if(!routeMap||!pickupMarker||!destinationMarker)return;pickupMarker.setLatLng(pickupCoords);destinationMarker.setLatLng(destinationCoords);routeLine.setLatLngs([pickupCoords,destinationCoords]);}
+    function initializeMap(){
+      if(!window.L){$('#route-map').style.display='none';mapFallback.classList.add('show');return}
+      $('#route-map').style.display='block';mapFallback.classList.remove('show');
+      if(routeMap){setTimeout(()=>routeMap.invalidateSize(),80);return}
+      const center=cityCenters[$('#ride-city').value]||cityCenters.Casablanca;
+      routeMap=L.map('route-map',{scrollWheelZoom:false}).setView(center,12);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(routeMap);
+      pickupMarker=L.circleMarker(pickupCoords,{radius:9,color:'#fffdf7',weight:3,fillColor:'#006233',fillOpacity:1}).addTo(routeMap).bindTooltip('Pickup');
+      destinationMarker=L.circleMarker(destinationCoords,{radius:9,color:'#fffdf7',weight:3,fillColor:'#c1272d',fillOpacity:1}).addTo(routeMap).bindTooltip('Destination');
+      routeLine=L.polyline([pickupCoords,destinationCoords],{color:'#c1272d',weight:4,dashArray:'7 8',opacity:.85}).addTo(routeMap);
+      routeMap.on('click',event=>{const point=[Number(event.latlng.lat.toFixed(5)),Number(event.latlng.lng.toFixed(5))];if(activeMapTarget==='pickup'){pickupCoords=point;$('#pickup').value=`${point[0]}, ${point[1]}`}else{destinationCoords=point;$('#destination').value=`${point[0]}, ${point[1]}`}drawRoute()});
+      setTimeout(()=>routeMap.invalidateSize(),80);
+    }
+    mapToggle.addEventListener('click',()=>{const open=mapPanel.classList.toggle('open');mapToggle.setAttribute('aria-expanded',String(open));if(open)initializeMap()});
+    $('#target-pickup').addEventListener('click',()=>{activeMapTarget='pickup';$('#target-pickup').classList.add('active');$('#target-destination').classList.remove('active')});
+    $('#target-destination').addEventListener('click',()=>{activeMapTarget='destination';$('#target-destination').classList.add('active');$('#target-pickup').classList.remove('active')});
+    $('#ride-city').addEventListener('change',()=>{const center=cityCenters[$('#ride-city').value]||cityCenters.Casablanca;if(routeMap)routeMap.setView(center,12);pickupCoords=[center[0]+.016,center[1]-.018];destinationCoords=[center[0]-.04,center[1]-.07];drawRoute()});
+    async function loadCities(){try{const {cities}=await api('/api/cities');const select=$('#ride-city');const current=select.value;select.innerHTML=cities.map(city=>`<option>${escapeHtml(city)}</option>`).join('');select.value=current||'Casablanca';}catch{}}
+
+    function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+    function statusText(status){const fr={searching:'Recherche',offered:'Offres reçues',accepted:'Acceptée',driver_arriving:'Chauffeur en route',on_trip:'En trajet',completed:'Terminée',cancelled:'Annulée'};const en={searching:'Searching',offered:'Offers received',accepted:'Accepted',driver_arriving:'Driver arriving',on_trip:'In progress',completed:'Completed',cancelled:'Cancelled'};return (document.documentElement.lang==='fr'?fr:en)[status]||status}
+    function riderCard(ride){
+      const offers=(ride.offers||[]).filter(o=>o.status==='pending');
+      return `<article class="ride-card"><div class="ride-card-head"><div><h3>${escapeHtml(ride.pickup)} → ${escapeHtml(ride.destination)}</h3><p>${escapeHtml(ride.city)} · ${escapeHtml(ride.vehicle)} · ${ride.payment_method==='card'?'Carte (test)':'Espèces'} · Offre initiale ${ride.proposed_fare} DH</p></div><span class="ride-state">${statusText(ride.status)}</span></div>${offers.length?`<div class="ride-offers">${offers.map(o=>`<div class="offer-row"><span>Offre chauffeur <strong>${o.amount} DH</strong> · ${o.eta_minutes} min</span><button type="button" data-accept="${o.id}" data-ride="${ride.id}">Accepter</button></div>`).join('')}</div>`:''}${['searching','offered'].includes(ride.status)?`<div class="ride-actions"><button class="ride-action secondary" data-cancel="${ride.id}">Annuler</button></div>`:''}</article>`;
+    }
+    function driverCard(ride){
+      const isAssigned=ride.driver_id===currentUser?.id;
+      const status=ride.status;
+      const next={accepted:'driver_arriving',driver_arriving:'on_trip',on_trip:'completed'}[status];
+      const actionLabel={driver_arriving:'Marquer en route',on_trip:'Démarrer le trajet',completed:'Terminer le trajet'};
+      const enAction={driver_arriving:'Mark arriving',on_trip:'Start trip',completed:'Complete trip'};
+      return `<article class="ride-card"><div class="ride-card-head"><div><h3>${escapeHtml(ride.pickup)} → ${escapeHtml(ride.destination)}</h3><p>${escapeHtml(ride.city)} · ${escapeHtml(ride.vehicle)} · Proposition passager : ${ride.proposed_fare} DH</p></div><span class="ride-state">${statusText(status)}</span></div>${isAssigned&&next?`<div class="ride-actions"><button class="ride-action" data-status="${next}" data-ride="${ride.id}">${document.documentElement.lang==='fr'?actionLabel[next]:enAction[next]}</button></div>`:(!isAssigned&&['searching','offered'].includes(status)?`<form class="offer-form" data-offer-form="${ride.id}"><label>${document.documentElement.lang==='fr'?'Votre offre DH':'Your offer DH'} <input name="amount" type="number" min="10" max="5000" value="${ride.proposed_fare}" required></label><label>${document.documentElement.lang==='fr'?'Arrivée min':'ETA minutes'} <input name="eta" type="number" min="1" max="180" value="5" required></label><button type="submit">${document.documentElement.lang==='fr'?'Envoyer l’offre':'Send offer'}</button></form>`:'')}</article>`;
+    }
+    async function loadRiderRides(){
+      const target=$('#rider-rides');
+      if(!token||currentUser?.role!=='rider'){target.innerHTML=`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Connectez-vous comme passager pour afficher vos trajets.':'Sign in as a rider to view your rides.'}</div>`;return}
+      try{const {rides}=await api('/api/rides');target.innerHTML=rides.length?rides.map(riderCard).join(''):`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Aucun trajet pour le moment.':'No rides yet.'}</div>`}
+      catch(error){target.innerHTML=`<div class="dashboard-empty">${escapeHtml(error.message)}</div>`}
+    }
+    async function loadDriverRides(){
+      const target=$('#driver-rides');
+      if(!token||currentUser?.role!=='driver'){target.innerHTML=`<div class="dashboard-empty">${document.documentElement.lang==='fr'?'Connectez-vous comme chauffeur pour afficher les demandes.':'Sign in as a driver to view requests.'}</div>`;return}
+      try{const [openData,mineData]=await Promise.all([api('/api/rides?view=open'),api('/api/rides?view=mine')]);const rides=[...new Map([...openData.rides,...mineData.rides].map(r=>[r.id,r])).values()];target.innerHTML=rides.length?rides.map(driverCard).join(''):'<div class="dashboard-empty">Aucune demande disponible dans votre ville.</div>'}
+      catch(error){target.innerHTML=`<div class="dashboard-empty">${escapeHtml(error.message)}</div>`}
+    }
+    async function refreshDashboards(){await Promise.all([loadRiderRides(),loadDriverRides()])}
+    async function createRide(){
+      const pickup=$('#pickup').value.trim(),destination=$('#destination').value.trim();
+      if(!pickup||!destination){$('#booking-note').textContent=document.documentElement.lang==='fr'?'Saisissez le départ et la destination.':'Enter pickup and destination.';$('#pickup').focus();return}
+      try{
+        const payment=document.querySelector('input[name="payment-method"]:checked')?.value||'cash';
+        const result=await api('/api/rides',{method:'POST',body:{city:$('#ride-city').value,pickup,destination,pickup_lat:pickupCoords[0],pickup_lon:pickupCoords[1],destination_lat:destinationCoords[0],destination_lon:destinationCoords[1],vehicle:selectedVehicle,proposed_fare:fare,payment_method:payment}});
+        const note=$('#booking-note');note.textContent=`${document.documentElement.lang==='fr'?'Demande':'Request'} #${result.ride.id} · ${result.notice}`;note.style.color='#8b5b12';await refreshDashboards();location.hash='my-trips';
+      }catch(error){if(error.message==='Sign-in required'||error.message.includes('Switch to rider'))openAuth('rider',true);else $('#booking-note').textContent=error.message}
+    }
+    $('#booking-form').addEventListener('submit',event=>{event.preventDefault();if(!token||currentUser?.role!=='rider'){openAuth('rider',true);return}createRide()});
+    document.addEventListener('click',async event=>{
+      const accept=event.target.closest('[data-accept]');const cancel=event.target.closest('[data-cancel]');const status=event.target.closest('[data-status]');
+      try{
+        if(accept){await api(`/api/rides/${accept.dataset.ride}/accept`,{method:'POST',body:{offer_id:Number(accept.dataset.accept)}});await refreshDashboards()}
+        if(cancel){await api(`/api/rides/${cancel.dataset.cancel}/cancel`,{method:'POST',body:{}});await refreshDashboards()}
+        if(status){await api(`/api/rides/${status.dataset.ride}/status`,{method:'POST',body:{status:status.dataset.status}});await refreshDashboards()}
+      }catch(error){alert(error.message)}
+    });
+    document.addEventListener('submit',async event=>{const form=event.target.closest('[data-offer-form]');if(!form)return;event.preventDefault();const fd=new FormData(form);try{await api(`/api/rides/${form.dataset.offerForm}/offers`,{method:'POST',body:{amount:Number(fd.get('amount')),eta_minutes:Number(fd.get('eta'))}});await refreshDashboards()}catch(error){alert(error.message)}});
+    async function startup(){
+      await loadCities();
+      if(token){try{const result=await api('/api/me');currentUser=result.user}catch{localStorage.removeItem(TOKEN_KEY);token=''}}
+      await refreshDashboards();
+    }
+    if(mapPanel.classList.contains('open')) initializeMap();
+    startup();
+    setInterval(()=>{if(token&&!document.hidden)refreshDashboards().catch(()=>{})},12000);
+  </script>
+</body>
+</html>
